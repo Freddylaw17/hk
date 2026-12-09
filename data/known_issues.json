@@ -1,0 +1,136 @@
+{
+ "district_mismatch": {
+  "000412": {
+   "name": "中華基督教會海南堂",
+   "district": "九龍城區",
+   "point_in": "黃大仙區",
+   "flag": "district_mismatch"
+  },
+  "000552": {
+   "name": "香港主恩堂",
+   "district": "東區",
+   "point_in": "灣仔區",
+   "flag": "district_mismatch"
+  },
+  "000829": {
+   "name": "北角浸信會",
+   "district": "東區",
+   "point_in": "灣仔區",
+   "flag": "district_mismatch"
+  },
+  "000840": {
+   "name": "香港天樂浸信教會",
+   "district": "觀塘區",
+   "point_in": "黃大仙區",
+   "flag": "district_mismatch"
+  },
+  "001298": {
+   "name": "循理會恆福（官塘）堂",
+   "district": "觀塘區",
+   "point_in": "黃大仙區",
+   "flag": "district_mismatch"
+  },
+  "001583": {
+   "name": "香港伯特利教會榮光堂",
+   "district": "觀塘區",
+   "point_in": "黃大仙區",
+   "flag": "district_mismatch"
+  },
+  "001680": {
+   "name": "基督教宣道會荔灣堂",
+   "district": "深水埗區",
+   "point_in": "葵青區",
+   "flag": "district_mismatch"
+  },
+  "001772": {
+   "name": "基督教香港信義會主恩堂",
+   "district": "東區",
+   "point_in": "灣仔區",
+   "flag": "district_mismatch"
+  },
+  "001955": {
+   "name": "救世軍荃葵隊",
+   "district": "荃灣區",
+   "point_in": "葵青區",
+   "flag": "district_mismatch"
+  },
+  "002663": {
+   "name": "香港中華基督教福音堂",
+   "district": "東區",
+   "point_in": "灣仔區",
+   "flag": "district_mismatch"
+  },
+  "002799": {
+   "name": "香港九龍塘基督教中華宣道會國際堂",
+   "district": "九龍城區",
+   "point_in": "深水埗區",
+   "flag": "district_mismatch"
+  },
+  "002929": {
+   "name": "銅鑼灣浸信會國際福音堂",
+   "district": "東區",
+   "point_in": "灣仔區",
+   "flag": "district_mismatch"
+  },
+  "003318": {
+   "name": "香港路德會永恩堂",
+   "district": "東區",
+   "point_in": "灣仔區",
+   "flag": "district_mismatch"
+  },
+  "003363": {
+   "name": "基督教宣道會真道堂",
+   "district": "觀塘區",
+   "point_in": "黃大仙區",
+   "flag": "district_mismatch"
+  },
+  "003368": {
+   "name": "彩明浸信會",
+   "district": "西貢區",
+   "point_in": "觀塘區",
+   "flag": "district_mismatch"
+  },
+  "003376": {
+   "name": "翠竹平安福音堂",
+   "district": "深水埗區",
+   "point_in": "黃大仙區",
+   "flag": "district_mismatch"
+  },
+  "003477": {
+   "name": "基督教宣道會大窩口堂",
+   "district": "荃灣區",
+   "point_in": "葵青區",
+   "flag": "district_mismatch"
+  },
+  "004034": {
+   "name": "融樂浸信會",
+   "district": "中西區",
+   "point_in": "灣仔區",
+   "flag": "district_mismatch"
+  },
+  "004089": {
+   "name": "教會聚會所(基督徒管家)香港教會銅鑼灣聚會所",
+   "district": "灣仔區",
+   "point_in": "東區",
+   "flag": "district_mismatch"
+  },
+  "004514": {
+   "name": "香港聖公會聖奧古斯丁小堂",
+   "district": "油尖旺區",
+   "point_in": "九龍城區",
+   "flag": "district_mismatch"
+  },
+  "004569": {
+   "name": "真理基石浸信會馬鞍山福音堂",
+   "district": "西貢區",
+   "point_in": "大埔區",
+   "flag": "district_mismatch"
+  },
+  "004693": {
+   "name": "奇妙611靈糧堂",
+   "district": "九龍城區",
+   "point_in": "油尖旺區",
+   "flag": "district_mismatch"
+  }
+ }
+}

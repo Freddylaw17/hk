@@ -1,0 +1,24 @@
+name: Data correction 資料更正
+description: Report a wrong, outdated or missing entry 報告錯誤、過時或遺漏的資料
+labels: [data]
+body:
+  - type: input
+    id: record
+    attributes:
+      label: Church name and id 教會名稱及編號
+      placeholder: "中國基督徒恒恩會, 000006"
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong, and what it should be 錯誤之處及正確資料
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Link that shows the correct value 證明正確資料的連結
+      placeholder: https://
+    validations:
+      required: true
