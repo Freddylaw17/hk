@@ -13,7 +13,7 @@ OUT = ROOT / "exports"
 # Short keys used in data.json -> readable column names.
 CHURCH_COLS = [
     ("i", "id"), ("n", "name_zh"), ("e", "name_en"), ("t", "tradition"),
-    ("f", "family"), ("den", "denomination"), ("d", "district"), ("a", "address"),
+    ("f", "family"), ("den", "denomination"), ("d", "district"), ("dd", "district_listed"), ("a", "address"),
     ("p", "phone"), ("w", "website"), ("ws", "website_status"), ("l", "languages"),
     ("lb", "language_basis"), ("v", "venue_type"), ("mp", "multi_premises"),
     ("la", "lat"), ("lo", "lon"), ("g", "geocode_quality"), ("tp", "tpu"),

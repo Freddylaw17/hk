@@ -1,5 +1,23 @@
 # Changelog
 
+## 9 December 2026 (later)
+
+Data, from the Government's Address Lookup Service (fetched in GitHub Actions,
+applied offline; see README "Address Lookup Service check"):
+- 40 points moved to an ALS point with the same street and number (or building);
+  TPU, DCCA and nearest MTR recomputed. The largest moves: 觀塘駿業街58號 1.8 km,
+  北角英皇道52-56號 1.7 km, 北角英皇道275號 1.5 km.
+- 20 district labels set to the official district; the directory's label kept
+  in the new field `dd` (`district_listed` in the exports). District
+  mismatches: 22 → 2.
+- `meta.coverage` churches per district recounted (11 districts changed).
+- Shared-point groups with different addresses: 18 → 11.
+
+Checks:
+- `scripts/apply_als.py --check` runs in CI.
+- Review lists: `data/review/hk_point_moves.csv`, `hk_district_relabels.csv`,
+  `hk_unverified_points.csv` (128 points no ALS candidate supports).
+
 ## 9 December 2026
 
 Data:

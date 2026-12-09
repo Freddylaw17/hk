@@ -27,15 +27,17 @@ social-service and transport data for the 18 districts.
 
 `id` (HKCRM directory number), `name_zh`, `name_en`, `tradition` (P Protestant,
 C Catholic, O Orthodox), `family`, `denomination`, `district`, `address`,
-`phone`, `website`, `website_status` (active / live / down / parked / none / na,
+`district_listed` (the directory's district, where it differs from the
+official one), `phone`, `website`, `website_status` (active / live / down / parked / none / na,
 checked Nov 2026), `languages`, `language_basis` (d default, n from name,
 m published by parish), `venue_type`, `lat`, `lon`, `geocode_quality`
-(ok, fixed_district, district_mismatch, none, or the source of a manual pin),
+(ok, fixed_district, district_mismatch, none, `src:ALS verified (...)`, or the
+source of a manual pin),
 `tpu`, `dcca`, `ird_s88_status` (n own name, p parent body, x not found),
 `sources`, `source_url`, `verified_date`, `nearest_mtr_*`, `founded_year`,
 `founded_source`, `attendance`, `attendance_source`.
 
-100 congregations have no coordinates (`geocode_quality = none`) and are not in
+99 congregations have no coordinates (`geocode_quality = none`) and are not in
 `churches.geojson`.
 
 ## Checks 檢查
@@ -45,10 +47,11 @@ python3 scripts/build.py --check                 # exports/ matches data.json
 python3 scripts/validate.py                      # ids, fields, points, flags, meta counts
 python3 scripts/check_assets.py                  # every file the page loads exists
 python3 scripts/review_shared_points.py --check  # the shared-points review list is current
+python3 scripts/apply_als.py --check             # the Address Lookup Service fixes are applied
 ```
 
 `validate.py` tests each church point against the district polygons in
-`d18.json`. 22 points fall in a neighbouring district; all 22 are marked
+`d18.json`. 2 points fall in a neighbouring district; both are marked
 `district_mismatch` in the data and listed in `data/known_issues.json`. The
 flag must agree both ways: a new mismatch fails, and so does a flag on a point
 that lies inside its district. It also checks that the Research page figures
@@ -57,17 +60,51 @@ s88 list, 456 through their parent body, 240 not found) and the churches per
 district in `meta.coverage`. Other `meta` figures come from outside sources or
 from analyses not in this repository, and are not checked.
 
-**Shared map points 同一座標.** 356 churches share 135 exact points.
+**Shared map points 同一座標.** 344 churches share 130 exact points.
 `scripts/review_shared_points.py` compares their addresses and classes each group:
 
 | Class | Groups | Churches | Meaning |
 |---|---|---|---|
-| `same_building` | 116 | 314 | Same building or street number; only the floor or unit differs. Expected. |
-| `different_address` | 18 | 40 | Another building or street number: at least one point is probably wrong. **Check these.** |
+| `same_building` | 118 | 319 | Same building or street number; only the floor or unit differs. Expected. |
+| `different_address` | 11 | 23 | Another building or street number: at least one point is probably wrong. **Check these.** |
 | `missing_address` | 1 | 2 | No address to compare. |
 
-A hand check found 30 of 30 sampled `same_building` groups right, and 1 of the 18
-`different_address` groups arguable (two wings of one shopping centre).
+A hand check (before the Address Lookup Service fixes) found 30 of 30 sampled
+`same_building` groups right, and 1 of the then 18 `different_address` groups
+arguable (two wings of one shopping centre).
+
+**Address Lookup Service check 地址核對.** The points were first geocoded with
+the Government's Address Lookup Service (ALS), so a fresh ALS lookup alone
+cannot confirm them. The test used instead is whether the ALS match has the
+same street and street number as the church's address (or, with no number, the
+same building), as `scripts/hk_address.py` defines.
+
+1. `scripts/fetch/als.py` runs in GitHub Actions (`.github/workflows/fetch-sources.yml`,
+   monthly and on demand) and saves every address's ALS answer, with the date,
+   in `data/sources/als_lookup.json`. Where the best match fails the test, it
+   also tries shorter queries (street and number; area and building).
+2. `scripts/apply_als.py` then changes `data.json` offline:
+   - **40 points moved** to the verified ALS point (37 street-number matches,
+     3 building matches; one church had no point before). A point moves only
+     when the ALS district, the district polygon at the new point and the
+     listed district agree. Building matches must name the building itself
+     (not only its estate or village) and are capped at 1 km, because block
+     names such as 福安樓 recur across Hong Kong. TPU, DCCA and nearest MTR
+     station are recomputed. Log: `data/review/hk_point_moves.csv`.
+   - **20 district labels** set to the official district where the ALS district
+     and the polygon agree against the directory (for example 新蒲崗 listed as
+     觀塘區, officially 黃大仙區). The directory's label is kept in
+     `district_listed`. Log: `data/review/hk_district_relabels.csv`.
+   - Points corrected by hand are never moved; 15 lie more than 300 m from a
+     verified ALS point and are listed for review.
+   - **128 points** have no ALS candidate that passes the test
+     (`data/review/hk_unverified_points.csv`, to check by hand).
+
+Result: of the 981 points with a street-number ALS match, 965 (98.4%) now lie
+within 50 m of it, up from 928 of 980 (94.7%); `different_address` shared-point
+groups fell from 18 to 11 and district mismatches from 22 to 2. Not recounted:
+the per-constituency (`dcca.json`) and per-TPU (`tpu.json`) church counts and
+`meta.coverage` columns other than churches per district.
 
 ## Run locally 本機執行
 

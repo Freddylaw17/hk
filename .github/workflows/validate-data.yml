@@ -23,3 +23,5 @@ jobs:
         run: python3 scripts/check_assets.py
       - name: Shared-points review list is current
         run: python3 scripts/review_shared_points.py --check
+      - name: Address Lookup Service fixes are applied
+        run: python3 scripts/apply_als.py --check

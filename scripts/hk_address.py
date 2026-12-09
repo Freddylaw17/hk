@@ -9,7 +9,7 @@ decide which points to change):
              or estate name appears in the address;
   None       neither: the match is not verified.
 Street names are compared loosely (洲/州 and similar variants, and one name
-contained in the other). Standard library only.
+ending with the other). Standard library only.
 """
 import re
 
@@ -71,7 +71,9 @@ def cand_parts(c):
 
 def same_street(a, b):
     a, b = (a or "").translate(VARIANTS), (b or "").translate(VARIANTS)
-    return bool(a and b) and (a == b or a.endswith(b) or b.endswith(a) or b in a or a in b)
+    # The address's street (the words just before the number) must end with the
+    # ALS street name, or the reverse: "汀角路志和里" is 志和里, not 汀角路.
+    return bool(a and b) and (a == b or a.endswith(b) or b.endswith(a))
 
 
 def verify(addr, cand):
@@ -82,10 +84,43 @@ def verify(addr, cand):
                                              for s, qlo, qhi in q):
             return "number"
         return None
-    a = norm(addr)
-    if bname and any(len(x) >= 2 and x in a for x in re.split(r"[\s()（）]", bname)):
+    if building_cover(addr, bname) >= 3:
         return "building"
     return None
+
+
+# Words that name a kind of building, not a building: "社區中心" alone does not
+# make 慈雲山(南區)社區中心 the 彩雲社區中心.
+GENERIC = {"社區中心", "中心", "大廈", "商業中心", "工業中心", "工業大廈", "商業大廈",
+           "花園", "廣場", "大樓", "樓", "閣", "苑", "邨", "村", "地下", "社區會堂",
+           "香港", "九龍", "新界"}
+ESTATE = str.maketrans("村", "邨")
+
+
+def building_cover(addr, bname, estates=True):
+    """How many characters of the ALS building and estate name the address
+    contains, in runs of two or more, not counting runs that are only a
+    generic word. 0 when nothing specific matches.
+
+    When the address gives a house number that is not on a street (a village
+    house, "田心村251號"), a run naming the village alone does not count: ALS
+    then places the village, not the house. With estates=False, a run naming
+    only an estate (ending 邨 or 苑) does not count either: it places the
+    estate, not the building in it."""
+    a = norm(addr).translate(ESTATE)
+    house = bool(re.search(r"\d+號", a))
+    b = re.sub(r"[\s()（）]|第\d+座", "", (bname or "").translate(ESTATE))
+    i = n = 0
+    while i < len(b):
+        k = 1
+        while i + k < len(b) and b[i:i + k + 1] in a:
+            k += 1
+        run = b[i:i + k]
+        if (k >= 2 and run in a and run not in GENERIC and not ((house or not estates) and run.endswith("邨"))
+                and not (not estates and run.endswith("苑"))):
+            n += k
+        i += k
+    return n
 
 
 def district(cand):

@@ -25,6 +25,7 @@ caveats. Data were compiled on 25 November 2026 and partly re-checked on
 | Education Bureau 教育局 | School locations and religion field (1,034 schools) | DATA.GOV.HK terms. |
 | Social Welfare Department 社會福利署 | Service-unit lists (368 church-related units) | DATA.GOV.HK terms. |
 | Housing Authority, Housing Society, Development Bureau via CSDI 空間數據共享平台 | Planned housing sites (`ext.json`) | CSDI / DATA.GOV.HK terms. |
+| Office of the Government Chief Information Officer 政府資訊科技總監辦公室: [Address Lookup Service 地址查詢服務](https://www.als.gov.hk) | Checking and correcting church points and districts (`data/sources/als_lookup.json`, retrieved December 2026) | DATA.GOV.HK terms. |
 | MTR Corporation 港鐵 | Lines and stations (`mtr.json`) | As published on DATA.GOV.HK. |
 | [Pew Research Center](https://www.pewresearch.org/religion/2024/06/17/religious-landscape-and-change-in-east-asia/) (2024) | Survey figures quoted on the Findings tab | Quoted with citation. |
 
