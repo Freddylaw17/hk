@@ -25,3 +25,5 @@ jobs:
         run: python3 scripts/review_shared_points.py --check
       - name: Address Lookup Service fixes are applied
         run: python3 scripts/apply_als.py --check
+      - name: District pages match data.json
+        run: python3 scripts/build_area_pages.py --check

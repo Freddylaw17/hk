@@ -40,6 +40,14 @@ source of a manual pin),
 99 congregations have no coordinates (`geocode_quality = none`) and are not in
 `churches.geojson`.
 
+## District pages 分區頁
+
+`district/` holds one static page per district plus a ranking page
+(https://churchmaps.org/hk/district/), built by `scripts/build_area_pages.py` from
+`data.json`. Churches per 10,000 people uses the same formula as the map's district
+layer: churches whose address is in the district ÷ 2025 population × 10,000. Rebuild
+after any change to `data.json`.
+
 ## Checks 檢查
 
 ```sh
@@ -48,6 +56,7 @@ python3 scripts/validate.py                      # ids, fields, points, flags, m
 python3 scripts/check_assets.py                  # every file the page loads exists
 python3 scripts/review_shared_points.py --check  # the shared-points review list is current
 python3 scripts/apply_als.py --check             # the Address Lookup Service fixes are applied
+python3 scripts/build_area_pages.py --check      # district/ pages match data.json
 ```
 
 `validate.py` tests each church point against the district polygons in
