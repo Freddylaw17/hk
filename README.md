@@ -69,6 +69,16 @@ s88 list, 456 through their parent body, 240 not found) and the churches per
 district in `meta.coverage`. Other `meta` figures come from outside sources or
 from analyses not in this repository, and are not checked.
 
+**Page check 頁面檢查.** `node tests/page_check.js` opens the page in a real
+browser (Playwright, Chromium), on a phone and a desktop screen, with a
+slowed-down processor and a slow line. It fails if the page throws a JavaScript
+error, if the areas or church points on the map do not match `dcca.json` and
+`data.json`, if the layout shift (CLS) is over 0.1, or if the tabs, search,
+church card, Compare, About or saved-view link stop working. It also checks that
+`vendor/leaflet-1.9.4.js` is the published file. GitHub Actions runs it on every
+push. To run it yourself: `npm install --no-save playwright`, then
+`npx playwright install chromium`.
+
 **Shared map points 同一座標.** 344 churches share 130 exact points.
 `scripts/review_shared_points.py` compares their addresses and classes each group:
 

@@ -27,3 +27,19 @@ jobs:
         run: python3 scripts/apply_als.py --check
       - name: District pages match data.json
         run: python3 scripts/build_area_pages.py --check
+
+  page:
+    name: Page check (real browser)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install the test browser
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+      - name: The page loads, matches the data and does not jump about
+        run: node tests/page_check.js

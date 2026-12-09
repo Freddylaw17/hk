@@ -1,6 +1,19 @@
 # Changelog
 
 
+## 9 December 2026 (page check in a real browser)
+
+- New `tests/page_check.js`, run by GitHub Actions on every push next to the data
+  checks. It opens the page in Chromium on a phone and a desktop screen, with the
+  processor slowed 4 times and each file delayed by 0.3 s, and fails on:
+  a JavaScript error; areas or church points that do not match `dcca.json` and `data.json`;
+  a layout shift (CLS) over 0.1; main controls that stop working; or a
+  `vendor/leaflet-1.9.4.js` that is not the published file.
+- Tested against older versions of the page: it fails on the page as it was before the
+  speed and layout work of 9 December (layout shift 0.161 and 0.256 on the phone
+  screen) and passes on the page as it is now (0.000 to 0.044).
+- No change to the page or the data.
+
 ## 9 December 2026 (speed and layout shift)
 
 - PageSpeed (mobile) measured layout shifts from 0.004 to 0.343 on different
