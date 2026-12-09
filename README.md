@@ -106,6 +106,14 @@ groups fell from 18 to 11 and district mismatches from 22 to 2. Not recounted:
 the per-constituency (`dcca.json`) and per-TPU (`tpu.json`) church counts and
 `meta.coverage` columns other than churches per district.
 
+## Reporting a correction 回報更正
+
+Each church card has a **Suggest a correction 回報更正或補充資料** link. It opens a
+short [Google Form](https://docs.google.com/forms/d/e/1FAIpQLSdaLDKCJtkuvz92Xxd69RItHqAGXkJtExk556lm7zQhsX7q_A/viewform) with the map, church ID and name filled in; no sign-in
+is needed. Corrections are checked against a source before the data changes.
+每張教會卡都有「回報更正」連結，會開啟已填好地圖、教會編號及名稱的 Google 表格，毋須登入。
+資料會先與來源核實，才作修改。
+
 ## Run locally 本機執行
 
 ```sh

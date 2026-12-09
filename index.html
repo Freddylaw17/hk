@@ -2,6 +2,7 @@
 .enx{font-size:12px;color:var(--muted);margin:2px 0 4px}
 
 .ncx{display:inline-block;margin:2px 0 4px;background:#fff3cd;color:#6b3f00;border:1px solid #c98a00;border-radius:4px;padding:0 5px;font-size:12px;font-weight:700}
+.fbk{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#ddd);font-size:13px}.fbk a{display:inline-block;font-weight:600;padding:8px 0}.fbk span{display:block;color:var(--muted,#666)}
 </style></head><body>
 <title>Hong Kong 1500 Churches and Community Data 香港 1500 間教會與社區數據</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
@@ -471,7 +472,7 @@ tbody tr:hover{background:var(--soft);cursor:pointer}
   <div class="brand">
     <div class="eyebrow">HKCRM directory · Census 2021 · C&amp;SD 2025 · EDB · SWD · OpenStreetMap · November 2026</div>
     <h1 class="title">Hong Kong 1500 Churches and Community Data <em>香港 1500 間教會與社區數據</em></h1>
-    <div class="byline">Made by <a href="https://linktr.ee/freddylaw" target="_blank" rel="noopener">Freddy Law</a> 製作</div>
+    <div class="byline">Made by <a href="https://linktr.ee/freddylaw" target="_blank" rel="noopener">Freddy Law</a> 製作 · <a href="https://docs.google.com/forms/d/e/1FAIpQLSdaLDKCJtkuvz92Xxd69RItHqAGXkJtExk556lm7zQhsX7q_A/viewform?usp=pp_url&amp;entry.548406283=Hong+Kong+%E9%A6%99%E6%B8%AF" target="_blank" rel="noopener">Report a correction 回報更正</a></div>
   </div>
   <nav class="views" aria-label="View 檢視">
     <button data-v="map" aria-pressed="true">Map 地圖</button>
@@ -550,7 +551,7 @@ tbody tr:hover{background:var(--soft);cursor:pointer}
     <div class="wlegend" id="wlegend" hidden></div>
     <div class="legend" id="legend"></div>
     <button class="borback" id="borback" type="button" hidden></button>
-    <div class="mapcredit">Made by <a href="https://linktr.ee/freddylaw" target="_blank" rel="noopener">Freddy Law</a></div>
+    <div class="mapcredit">Made by <a href="https://linktr.ee/freddylaw" target="_blank" rel="noopener">Freddy Law</a> · <a href="https://docs.google.com/forms/d/e/1FAIpQLSdaLDKCJtkuvz92Xxd69RItHqAGXkJtExk556lm7zQhsX7q_A/viewform?usp=pp_url&amp;entry.548406283=Hong+Kong+%E9%A6%99%E6%B8%AF" target="_blank" rel="noopener">Report a correction 回報更正</a></div>
     <aside class="card" id="card" hidden></aside>
   </main>
 </div>
@@ -881,6 +882,8 @@ function drawGi(){giLayer.clearLayers();if(!$('#L-gi').checked||unit==='d18'){ma
   const gj=unit==='tpu'?GTP:GCA;gj.features.forEach(f=>{const g=f.properties.gi;if(g!=='hot'&&g!=='cold')return;LL.geoJSON(f,{renderer:cvM,interactive:false,style:{color:g==='cold'?'#1f5fbf':'#c2185b',weight:3.2,dashArray:g==='cold'?'6 4':null,fill:false}}).addTo(giLayer)});giLayer.addTo(map)}
 // ---------- card ----------
 const langLine=r=>r.l.map(k=>B(LANGS[k])||esc(k)).join(' · ')+` <span class="${r.lb==='m'?'tm':'ti'}">${B(LB[r.lb])}</span>`;
+const FB_FORM='https://docs.google.com/forms/d/e/1FAIpQLSdaLDKCJtkuvz92Xxd69RItHqAGXkJtExk556lm7zQhsX7q_A/viewform';
+function fbUrl(r){const e=encodeURIComponent;let u=FB_FORM+'?usp=pp_url&entry.548406283='+e('Hong Kong 香港');if(r)u+='&entry.1441570265='+e(r.i)+'&entry.1167848096='+e([nameEN(r),nameZH(r)].filter(Boolean).join(' '));return esc(u)}
 function openCard(r,fly){
   sel=r;const w=r.w?`<a href="${esc(/^https?:/.test(r.w)?r.w:'http://'+r.w)}" target="_blank" rel="noopener">${esc(r.w.replace(/^https?:\/\//,'').slice(0,42))}</a>`:'–';
   const wsc=r.ws==='active'?'good':r.ws==='down'||r.ws==='parked'?'bad':'';
@@ -913,7 +916,8 @@ function openCard(r,fly){
     <dt>Tax-exempt charity list 免稅慈善機構名單</dt><dd>${B(IRDL[r.ird])}${r.irdn?`<br><span class="hint">${esc(r.irdn)}</span>`:''}</dd>
     <dt>Sources 來源</dt><dd>${r.s.map(s=>SRC[s]||esc(s)).join(' · ')}</dd>
     <dt>Last verified 最後核實</dt><dd>${r.vd?`${r.vd}: website current 網站有近期內容`:'Directory data only, not yet checked 只有名錄資料，未獨立核實'}</dd>
-   </dl><div class="hint"><a href="${esc(r.u)}" target="_blank" rel="noopener">Source page 來源頁</a></div></div></details></div>`;
+   </dl><div class="hint"><a href="${esc(r.u)}" target="_blank" rel="noopener">Source page 來源頁</a></div></div></details>
+   <div class="fbk"><a href="${fbUrl(r)}" target="_blank" rel="noopener">Suggest a correction 回報更正或補充資料</a><span>Something wrong or missing on this card? Tell us. No sign-in needed. 資料有誤或遺漏？請告訴我們，毋須登入。</span></div></div>`;
   $('#card').hidden=false;$('#card .close').onclick=closeCard;
   $$('#card [data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);toast('Copied 已複製')}catch(e){toast('Copy blocked 無法複製')}});
   if(r.la)revealSel(r,fly);
