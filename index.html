@@ -451,6 +451,17 @@ tbody tr:hover{background:var(--soft);cursor:pointer}
   #p3d{top:52px;left:8px;width:auto;right:8px;max-width:340px;max-height:calc(100% - 120px);padding:8px 12px}
   .main.cardon #p3d{display:none}
   .main.cardon #m3d{right:0}
+  /* phone: a small settings pill when shut, a bottom sheet when open */
+  #p3d .p3hint{display:none}
+  #p3d.p3shut{top:8px;left:8px;right:auto;width:auto;max-width:none;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;overflow:visible}
+  #p3d.p3shut .p3h b{display:none}
+  #p3d.p3shut .p3fold{min-height:44px;padding:0 16px;border-radius:999px;background:var(--panel);box-shadow:var(--shadow);font:600 14px var(--f-body);white-space:nowrap}
+  #p3d:not(.p3shut){top:auto;left:0;right:0;bottom:0;width:auto;max-width:none;max-height:62%;border-radius:16px 16px 0 0;border-width:1px 0 0;padding:0 16px max(16px,env(safe-area-inset-bottom,0px));box-shadow:0 -8px 24px rgba(0,0,0,.18)}
+  #p3d:not(.p3shut) .p3h{position:sticky;top:0;z-index:1;background:var(--panel);padding:16px 0 8px}
+  #p3d:not(.p3shut) .p3h::before{content:"";position:absolute;left:50%;top:6px;width:42px;height:5px;margin-left:-21px;border-radius:3px;background:var(--muted);opacity:.5}
+  #p3d:not(.p3shut) .p3fold{width:44px;height:44px;border-radius:50%;font-size:20px;line-height:1}
+  #p3d .p3t,#p3d .p3row select{min-height:44px}
+  .p3tip{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:660;width:max-content;max-width:calc(100% - 32px);background:rgba(23,20,46,.9);color:#fff;padding:10px 14px;border-radius:12px;font:13px/1.4 var(--f-body);text-align:center;pointer-events:none;transition:opacity .4s}
 }
 </style>
 
@@ -1603,7 +1614,7 @@ const tilesNear=async(lo,la,rad)=>{const [x0,y0]=C3.tileOf(lo-rad/102000,la+rad/
 const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 const ramp=(m,T)=>{const w=TH3().w,t=Math.max(0,Math.min(1,m/T));return t<.5?mix(w[0],w[1],t*2):mix(w[1],w[2],(t-.5)*2)};
 async function walkFrom(r){const T=+W3.t,P=PERS[W3.p],lim=T*60*P.v;sel3=r;
- P3('#p3walk').hidden=false;P3('.p3wt').innerHTML=`<b>${T}-minute walk from</b> ${esc(nameEN(r))}${nameZH(r)?' '+esc(nameZH(r)):''}<br><span>由此步行 ${T} 分鐘可到之處</span>`;
+ P3('#p3walk').hidden=false;if(PH3()&&P3('#p3body').hidden)open3(true);P3('.p3wt').innerHTML=`<b>${T}-minute walk from</b> ${esc(nameEN(r))}${nameZH(r)?' '+esc(nameZH(r)):''}<br><span>由此步行 ${T} 分鐘可到之處</span>`;
  P3('.p3stat').textContent='Working out walking times… 計算中…';
  try{const rad=Math.min(2600,lim*1.05+250);
   if(!walkG||walkG.r!==r||walkG.rad<rad){const tiles=await tilesNear(r.lo,r.la,rad);const g=C3.buildGraph(tiles);g.elev=await elevFn(r.lo,r.la,rad);g.r=r;g.rad=rad;walkG=g}
@@ -1650,8 +1661,8 @@ async function make3(){await loadML();
 function fly3(r){if(!m3)return;const ph=innerWidth<=820,H=m3.getContainer().clientHeight;m3.flyTo({center:[r.lo,r.la],zoom:(ph?14.3:14.6)-Math.log2(+W3.t/15),pitch:ph?42:52,bearing:m3.getBearing()||-18,duration:1600,essential:true,padding:{top:0,bottom:0,left:0,right:0},offset:ph?[0,-Math.round(H*.24)]:[Math.round(Math.min(300,m3.getContainer().clientWidth*.36)/2),0]})}
 let spinR=0;function spin(on){spinOn=on;P3('#p3spin').setAttribute('aria-pressed',on);cancelAnimationFrame(spinR);if(!on||!m3)return;let last=performance.now();
  const step=t=>{if(!spinOn)return;m3.setBearing(m3.getBearing()+(t-last)*0.006);last=t;spinR=requestAnimationFrame(step)};spinR=requestAnimationFrame(step)}
-async function enter3D(){if(on3)return;on3=true;b3.setAttribute('aria-pressed','true');b3.querySelector('.b3l').textContent='2D 平面';main3.classList.add('is3d');box3.hidden=false;pan.hidden=false;$('#lmap').inert=true;
- if(!m3){try{await make3()}catch(e){P3('.p3err').hidden=false;P3('.p3err').textContent='The 3D view could not start: '+e.message+'. Your browser may not support WebGL. 立體地圖未能啟動。';return}}
+async function enter3D(){if(on3)return;on3=true;b3.setAttribute('aria-pressed','true');b3.querySelector('.b3l').textContent='2D 平面';main3.classList.add('is3d');box3.hidden=false;pan.hidden=false;$('#lmap').inert=true;tip3();
+ if(!m3){try{await make3()}catch(e){open3(true);P3('.p3err').hidden=false;P3('.p3err').textContent='The 3D view could not start: '+e.message+'. Your browser may not support WebGL. 立體地圖未能啟動。';return}}
  else{const c=map.getCenter();m3.resize();m3.jumpTo({center:[c.lng,c.lat],zoom:Math.max(9.5,map.getZoom()-1)});m3.easeTo({pitch:58,bearing:-18,duration:1200});refreshCh3();refreshAreas3();if(sel){walkFrom(sel);fly3(sel)}}
  if(typeof saveState==='function')saveState()}
 function exit3D(){if(!on3)return;on3=false;spin(false);b3.setAttribute('aria-pressed','false');b3.querySelector('.b3l').textContent='3D 立體';main3.classList.remove('is3d');box3.hidden=true;pan.hidden=true;$('#lmap').inert=false;
@@ -1663,8 +1674,19 @@ P3('#p3spin').onclick=()=>spin(!spinOn);
 P3('#p3min').onchange=e=>{W3.t=+e.target.value;if(sel3)walkFrom(sel3)};
 P3('#p3per').onchange=e=>{W3.p=e.target.value;if(sel3)walkFrom(sel3)};
 P3('#p3clear').onclick=()=>clearWalk();
-P3('.p3fold').onclick=e=>{const b=P3('#p3body'),o=!b.hidden;b.hidden=o;e.currentTarget.setAttribute('aria-expanded',!o);e.currentTarget.textContent=o?'▸':'▾'};
-if(innerWidth<=820){P3('#p3body').hidden=true;P3('.p3fold').setAttribute('aria-expanded','false');P3('.p3fold').textContent='▸'}
+// Phone: shut, the panel is a "3D settings" pill; open, a bottom sheet with a close button. Computer: fold arrow as before.
+function PH3(){return matchMedia('(max-width:820px)').matches}
+function open3(o){const f=P3('.p3fold');if(o)main3.querySelectorAll('.p3tip').forEach(t=>t.remove());P3('#p3body').hidden=!o;pan.classList.toggle('p3shut',!o);f.setAttribute('aria-expanded',o);
+ if(PH3()){f.innerHTML=o?'✕<span class="vh"> Close 3D settings 關閉設定</span>':'⚙ 3D settings 設定';f.title=o?'Close 關閉':'3D settings 立體地圖設定'}
+ else{f.textContent=o?'▾':'▸';f.title=o?'Fold 收起':'Open 打開'}}
+P3('.p3fold').onclick=()=>open3(P3('#p3body').hidden);
+open3(!PH3());
+let ph3=PH3();addEventListener('resize',()=>{if(PH3()!==ph3){ph3=PH3();open3(!ph3)}});
+// Phone: the gesture hint shows once on the map for a few seconds instead of in the panel.
+function tip3(){let seen=false;try{seen=sessionStorage.getItem('p3tip');sessionStorage.setItem('p3tip','1')}catch(e){}
+ if(seen||!PH3())return;const t=document.createElement('div');t.className='p3tip';t.setAttribute('role','status');
+ t.innerHTML='Two fingers to tilt and turn · Tap a church to see where you can walk<br>雙指傾斜及旋轉 · 按教會看步行範圍';main3.appendChild(t);
+ setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),500)},4500)}
 // keep the 3D view in step with the rest of the page
 {const _d=drawChurches;drawChurches=function(){const r=_d.apply(this,arguments);if(on3)refreshCh3();return r}}
 {const _a=drawAreas;drawAreas=function(){const r=_a.apply(this,arguments);if(on3&&areas3)refreshAreas3();return r}}
