@@ -21,14 +21,19 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Probe the ALS (one request, timed)
+        run: |
+          curl -sS -m 25 -o /tmp/probe.json -w 'HTTP %{http_code}, %{time_total} s\n' \
+            -H 'Accept: application/json' 'https://www.als.gov.hk/lookup?q=%E5%A4%A7%E5%9F%94%E9%BA%97%E5%92%8C%E9%96%A3&n=1' || true
+          head -c 600 /tmp/probe.json || true; echo
       - name: Fetch
-        run: python3 scripts/fetch/als.py | tee -a "$GITHUB_STEP_SUMMARY"
+        run: python3 -u scripts/fetch/als.py 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Commit results
         run: |
           git config user.name "github-actions[bot]"

@@ -7,9 +7,12 @@ church with an address it keeps the best candidate: its score, latitude,
 longitude and the matched address, and also the first ALS result in full so
 the fields can be re-read later. Writes data/sources/als_lookup.json:
   {"source": ..., "retrieved": "YYYY-MM-DD", "results": {id: {...} | null}}
-The file is only rewritten when a result changes. Runs in GitHub Actions
+The file is only rewritten when a result changes. Resumable: addresses
+already looked up (same id, same address) are kept, and the run stops and
+saves after DEADLINE_S, so the next run carries on. Runs in GitHub Actions
 (needs the internet). Standard library only.
 """
+import concurrent.futures
 import datetime
 import json
 import sys
@@ -22,18 +25,24 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data" / "sources" / "als_lookup.json"
 API = "https://www.als.gov.hk/lookup"
+WORKERS = 6
+DEADLINE_S = 25 * 60
 HDR = {"Accept": "application/json", "Accept-Language": "zh-Hant,en", "User-Agent": "hong-kong-churches (GitHub Actions)"}
 
 
-def get(q, tries=4):
+def log(*a):
+    print(*a, flush=True)
+
+
+def get(q, tries=3):
     url = API + "?" + urllib.parse.urlencode({"q": q, "n": 3})
     for k in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=HDR), timeout=30) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=HDR), timeout=20) as r:
                 return json.loads(r.read().decode("utf-8"))
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
             if k == tries - 1:
-                print(f"  failed: {q[:40]} ({e})")
+                log(f"  failed: {q[:40]} ({e})")
                 return None
             time.sleep(2 ** k)
 
@@ -75,33 +84,51 @@ def best(resp):
 
 
 def main():
+    start = time.time()
     data = json.loads((ROOT / "data.json").read_text(encoding="utf-8"))
-    todo = [(c["i"], c["a"].strip()) for c in data["churches"] if (c.get("a") or "").strip()]
-    print(f"{len(todo)} church addresses")
-    res, failed = {}, 0
-    for n, (cid, addr) in enumerate(todo, 1):
-        r = get(addr)
-        if r is None:
-            failed += 1
-        b = best(r)
-        res[cid] = None if b is None else {"query": addr, **b}
-        if n % 100 == 0:
-            print(f"  {n} done")
-        time.sleep(0.25)
-    if failed > 0.1 * len(todo):
-        sys.exit(f"{failed} of {len(todo)} lookups failed: not writing")
-    res = dict(sorted(res.items()))
     old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
-    if old.get("results") == res:
-        print("no change")
+    prev = old.get("results", {})
+    todo = [(c["i"], c["a"].strip()) for c in data["churches"] if (c.get("a") or "").strip()]
+    res = {cid: prev[cid] for cid, addr in todo if cid in prev and (prev[cid] or {}).get("query", addr) == addr
+           and prev[cid] is not None}
+    left = [(cid, addr) for cid, addr in todo if cid not in res]
+    log(f"{len(todo)} church addresses; {len(res)} kept from the last run; {len(left)} to look up")
+    failed = done = 0
+    with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
+        futs = {}
+        for cid, addr in left:
+            futs[pool.submit(get, addr)] = (cid, addr)
+        for f in concurrent.futures.as_completed(futs):
+            cid, addr = futs[f]
+            r = f.result()
+            if r is None:
+                failed += 1
+                continue
+            b = best(r)
+            res[cid] = None if b is None else {"query": addr, **b}
+            done += 1
+            if done % 100 == 0:
+                log(f"  {done} looked up, {failed} failed, {round(time.time() - start)} s")
+            if time.time() - start > DEADLINE_S:
+                log("time limit reached: saving what is done; the next run carries on")
+                for g in futs:
+                    g.cancel()
+                break
+    res = dict(sorted(res.items()))
+    if prev == res:
+        log("no change")
         return
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({
         "source": "https://www.als.gov.hk (Address Lookup Service, HKSAR Government; terms of use at data.gov.hk)",
         "retrieved": datetime.date.today().isoformat(),
+        "complete": len(res) == len(todo),
         "results": res}, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
     ok = [v for v in res.values() if v and v["lat"] is not None]
-    print(f"wrote {OUT.relative_to(ROOT)}: {len(ok)} of {len(res)} with coordinates, {failed} failed")
+    log(f"wrote {OUT.relative_to(ROOT)}: {len(res)} of {len(todo)} looked up, {len(ok)} with coordinates, "
+        f"{failed} failed this run")
+    if done == 0 and failed:
+        sys.exit("every lookup failed: is the ALS reachable from here?")
 
 
 if __name__ == "__main__":
