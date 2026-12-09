@@ -7,7 +7,7 @@ social-service and transport data for the 18 districts.
 互動地圖，收錄全港 1,555 個堂會（基督新教 1,501、天主教 51、東正教 3），並配合
 十八區的人口普查、貧窮、房屋、學校、社福及交通數據。
 
-**Live map 網上地圖:** https://freddylaw17.github.io/hong-kong-churches/
+**Live map 網上地圖:** https://freddylaw17.github.io/hk-churches-and-data/
 
 ## What is here 內容
 

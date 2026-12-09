@@ -5,8 +5,8 @@ type: dataset
 authors:
   - family-names: Law
     given-names: Freddy
-repository-code: "https://github.com/freddylaw17/hong-kong-churches"
-url: "https://freddylaw17.github.io/hong-kong-churches/"
+repository-code: "https://github.com/Freddylaw17/Hk-churches-and-data"
+url: "https://freddylaw17.github.io/hk-churches-and-data/"
 license: ODbL-1.0
 date-released: "2026-12-09"
 keywords:

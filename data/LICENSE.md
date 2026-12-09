@@ -12,7 +12,7 @@ The individual contents are under the
 You may copy, share, adapt and build on the data, including commercially, if you:
 
 - **Attribute:** credit "Hong Kong 1500 Churches and Community Data, by Freddy
-  Law" with a link to https://github.com/freddylaw17/hong-kong-churches, and
+  Law" with a link to https://github.com/Freddylaw17/Hk-churches-and-data, and
   keep the source notices in [`../NOTICE.md`](../NOTICE.md);
 - **Share alike:** offer any adapted database you use publicly under the ODbL;
 - **Keep it open:** do not add technical restrictions without also offering an
