@@ -1,6 +1,29 @@
 # Changelog
 
 
+## 9 December 2026 (speed and layout shift)
+
+- PageSpeed (mobile) measured layout shifts from 0.004 to 0.343 on different
+  runs, render-blocking requests of about 1.5 s (Google Fonts CSS, 103 KB, and
+  Leaflet from cdnjs) and a score of 54 to 77.
+- Web fonts no longer hold up the first paint and use `display=optional`: when
+  they are not there at once, the visit keeps the fallback font instead of
+  swapping it in (the Noto Sans TC subsets arrived in many pieces and moved the
+  side panel each time).
+- Leaflet 1.9.4 is served from this site (`vendor/leaflet-1.9.4.js`, unchanged,
+  SHA-256 matching leafletjs.com, with its BSD-2-Clause licence).
+- The page now starts in its final layout: the UI stylesheet is in the page head
+  instead of being added by script; the header (short tab names, Compare, the
+  ⓘ button, Copy link), the phone search bar and the phone control bar under the
+  map are written in the HTML, and the phone map gets its final height before
+  the first paint. On phones the side panel below the map stays invisible until
+  it has been rebuilt.
+- Checked with the real Leaflet against the previous version, phone and desktop,
+  home view and a saved-view link: page structure, every map layer (position,
+  colour, size), the side tabs, the share link and clicks on tabs, Compare,
+  About, search, list and Copy link all match, with no errors. Local layout
+  shift, 7 runs: previous version 0 to 0.161, now 0 in every run.
+
 ## 9 December 2026 (key facts 數據重點)
 
 - New bilingual page `/hk/facts/`: ten questions and answers computed from
