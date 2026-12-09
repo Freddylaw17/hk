@@ -314,6 +314,7 @@ tbody tr:hover{background:var(--soft);cursor:pointer}
 .sh-b p{margin:0}
 .sh-f{display:flex;justify-content:flex-end;gap:8px;padding:10px 16px;border-top:1px solid var(--line)}
 .sh-f .btn{min-height:36px}
+a.btn{display:inline-block;text-decoration:none}.pop a.btn,.leaflet-popup-content a.btn{color:var(--accent-ink)}
 .mlist{display:flex;flex-direction:column;gap:4px}
 .mgh{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:8px}
 .mi{display:block;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 10px;cursor:pointer;color:var(--ink);font:400 14px var(--f-body)}
@@ -805,7 +806,7 @@ function areaPopup(f,ll){
    <dt>Public rental 公屋</dt><dd>${v.public_rent}%</dd><dt>Non-Chinese 非華裔</dt><dd>${v.nonchinese}% (Filipino 菲律賓裔 ${v.filipino}%, Indonesian 印尼裔 ${v.indonesian}%)</dd><dt>Degree 學位</dt><dd>${v.degree}%</dd><dt>Over 15 min walk from a church 步行 15 分鐘內無教會</dt><dd>${v.out15==null?'–':v.out15+'%'} (${fmt(v.out15n)} people 人)</dd>${isD?'':`<dt>Smoothed churches per 10,000 平滑後每萬人教會</dt><dd>${fmt(v.ch_eb,2)}</dd><dt>Cluster test 聚集檢定 (Gi*)</dt><dd>${B(GIL[v.gi])} <span class="hint">z = ${v.gi_z}</span></dd>`}
    ${isD?`<dt>Projected 2025→2031 推算人口</dt><dd>${v.g25_31>0?'+':''}${v.g25_31}% (${v.add31>0?'+':''}${fmt(v.add31)} people 人)</dd><dt>Poverty 2020 貧窮率</dt><dd>${v.pov_pre}% → ${v.pov_post}% after cash 現金介入後</dd><dt>Subdivided units 劏房</dt><dd>${v.sdu_pct}%</dd><dt>Census congregations 普查堂會</dt><dd>1994: ${v.cen[0]} → 2014: ${v.cen[4]}</dd><dt>Churches ≤500 m of MTR 近港鐵</dt><dd>${v.near500}%</dd><dt>Christian schools 學校</dt><dd>${v.n.sch||0}</dd><dt>Church-run services 社福單位</dt><dd>${v.n.ngo||0}</dd>`:''}
   </dl>${(()=>{const inA=rows.filter(r=>isD?r.d===p.zh:(unit==='tpu'?r.tp:r.ca)===p.code);if(!inA.length)return '<div class="hint">No churches on this map here. 本區沒有地圖上的教會。</div>';return `<div class="lgsec">Churches here 區內教會${inA.length>8?' (first 8 首 8 間)':''}</div><div style="font-size:12px">${inA.slice(0,8).map(r=>`<a href="#" data-ci="${r.i}">${esc(nameEN(r))}${nameZH(r)?' '+esc(nameZH(r)):''}</a>`).join('<br>')}</div>`})()}
-  <div style="margin-top:8px">${z?`<button class="btn" type="button" data-fd="${esc(z)}">Show this district 只看此區</button>`:''}</div></div>`;
+  <div style="margin-top:8px">${z?`<button class="btn" type="button" data-fd="${esc(z)}">Show this district 只看此區</button>`:''}${z&&DI[z]?` <a class="btn" href="district/${DI[z].en.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}/">${esc(DI[z].en)} page 分區頁 →</a>`:''}</div></div>`;
   LL.popup({maxWidth:420,minWidth:380,maxHeight:Math.max(240,map.getSize().y-110),autoPanPaddingTopLeft:LL.point(16,64),autoPanPaddingBottomRight:LL.point(16,16)}).setLatLng(ll).setContent(h).openOn(map);
 }
 map.on('popupclose',()=>{$('#legend').classList.remove('popshut');if(selArea){areaLayer.resetStyle(selArea);selArea=null}});
