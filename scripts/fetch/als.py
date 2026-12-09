@@ -36,7 +36,7 @@ OUT = ROOT / "data" / "sources" / "als_lookup.json"
 API = "https://www.als.gov.hk/lookup"
 WORKERS = 6
 DEADLINE_S = 25 * 60
-HDR = {"Accept": "application/json", "Accept-Language": "zh-Hant,en", "User-Agent": "hong-kong-churches (GitHub Actions)"}
+HDR = {"Accept": "application/json", "Accept-Language": "zh-Hant,en", "User-Agent": "churchmaps.org/hk (GitHub Actions)"}
 
 
 def log(*a):
