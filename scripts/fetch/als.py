@@ -7,6 +7,11 @@ church with an address it keeps the best candidate: its score, latitude,
 longitude and the matched address, and also the first ALS result in full so
 the fields can be re-read later. Writes data/sources/als_lookup.json:
   {"source": ..., "retrieved": "YYYY-MM-DD", "results": {id: {...} | null}}
+Second pass: where the best candidate fails the acceptance test in
+scripts/hk_address.py (same street and street number, or same building),
+the address is looked up again with shorter queries (street and number only;
+building name only), and up to five candidates of each are kept under
+"retry", so scripts/apply_als.py can pick a verified one offline.
 The file is only rewritten when a result changes. Resumable: addresses
 already looked up (same id, same address) are kept, and the run stops and
 saves after DEADLINE_S, so the next run carries on. Runs in GitHub Actions
@@ -22,6 +27,9 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from hk_address import simple_queries, verify  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data" / "sources" / "als_lookup.json"
 API = "https://www.als.gov.hk/lookup"
@@ -34,8 +42,8 @@ def log(*a):
     print(*a, flush=True)
 
 
-def get(q, tries=3):
-    url = API + "?" + urllib.parse.urlencode({"q": q, "n": 3})
+def get(q, tries=3, n=3):
+    url = API + "?" + urllib.parse.urlencode({"q": q, "n": n})
     for k in range(tries):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=HDR), timeout=20) as r:
@@ -83,6 +91,56 @@ def best(resp):
             "raw": c}
 
 
+def compact(c):
+    geo = find(c, "GeospatialInformation")
+    if isinstance(geo, list):
+        geo = geo[0] if geo else None
+    geo = geo or {}
+    try:
+        chi = c["Address"]["PremisesAddress"]["ChiPremisesAddress"]
+    except (KeyError, TypeError):
+        chi = None
+
+    def num(v):
+        try:
+            return float(v)
+        except (TypeError, ValueError):
+            return None
+    return {"score": num(find(c, "Score")), "lat": num(geo.get("Latitude")), "lon": num(geo.get("Longitude")),
+            "chi": chi}
+
+
+def retries(res, todo, start):
+    """Second pass: shorter queries for addresses whose best match is not verified."""
+    jobs = []
+    for cid, addr in todo:
+        r = res.get(cid)
+        if not r or verify(addr, r["raw"]):
+            continue
+        have = {x["query"] for x in r.get("retry", [])}
+        for q in simple_queries(addr):
+            if q not in have:
+                jobs.append((cid, q))
+    log(f"second pass: {len(jobs)} shorter queries")
+    with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
+        futs = {pool.submit(get, q, 3, 5): (cid, q) for cid, q in jobs}
+        for f in concurrent.futures.as_completed(futs):
+            cid, q = futs[f]
+            resp = f.result()
+            if resp is None:
+                continue
+            cands = [compact(c) for c in (resp.get("SuggestedAddress") or [])]
+            res[cid].setdefault("retry", []).append({"query": q, "cands": cands})
+            if time.time() - start > DEADLINE_S:
+                log("time limit reached in the second pass")
+                for g in futs:
+                    g.cancel()
+                break
+    for r in res.values():
+        if r and r.get("retry"):
+            r["retry"].sort(key=lambda x: x["query"])
+
+
 def main():
     start = time.time()
     data = json.loads((ROOT / "data.json").read_text(encoding="utf-8"))
@@ -114,6 +172,7 @@ def main():
                 for g in futs:
                     g.cancel()
                 break
+    retries(res, todo, start)
     res = dict(sorted(res.items()))
     if prev == res:
         log("no change")
