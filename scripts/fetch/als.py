@@ -18,6 +18,7 @@ saves after DEADLINE_S, so the next run carries on. Runs in GitHub Actions
 (needs the internet). Standard library only.
 """
 import concurrent.futures
+import copy
 import datetime
 import json
 import sys
@@ -147,7 +148,7 @@ def main():
     old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     prev = old.get("results", {})
     todo = [(c["i"], c["a"].strip()) for c in data["churches"] if (c.get("a") or "").strip()]
-    res = {cid: prev[cid] for cid, addr in todo if cid in prev and (prev[cid] or {}).get("query", addr) == addr
+    res = {cid: copy.deepcopy(prev[cid]) for cid, addr in todo if cid in prev and (prev[cid] or {}).get("query", addr) == addr
            and prev[cid] is not None}
     left = [(cid, addr) for cid, addr in todo if cid not in res]
     log(f"{len(todo)} church addresses; {len(res)} kept from the last run; {len(left)} to look up")
