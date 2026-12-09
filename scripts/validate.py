@@ -6,17 +6,22 @@ the polygon of the district it names (d18.json, the 18 District Council
 districts). Known mismatches are listed in data/known_issues.json; the
 check fails on any new mismatch, and on any listed one that is now fixed
 (so the list is kept honest). Use --update-known to rewrite the list.
+The geocode flag g must agree both ways: a point outside its district is
+flagged "district_mismatch", and a flagged point lies outside it.
+
+Figures in `meta` that can be recounted from the records must equal the
+counts: meta.ird (s88 status) and column 3 of meta.coverage (churches per
+district). Other meta figures come from outside sources or from analyses
+that are not in this repository and are not checked.
 Standard library only.
 """
 import json, sys
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 KNOWN = ROOT / "data" / "known_issues.json"
 HK_BBOX = (22.13, 22.58, 113.82, 114.45)  # lat min/max, lon min/max
-# Flagged district_mismatch by the source pipeline, but the point lies inside
-# the named district in d18.json (boundary case; source address district differs).
-FLAG_ONLY = {"000449"}
 REQUIRED = ("i", "t", "f", "s")  # plus a Chinese or English name
 
 
@@ -91,8 +96,21 @@ def main():
 
     # The page's own geocode flag should agree with the polygon test.
     for c in ch:
-        if c.get("g") == "district_mismatch" and c["i"] not in issues and c["i"] not in FLAG_ONLY:
+        if c.get("g") == "district_mismatch" and c["i"] not in issues:
             errors.append(f"{c['i']}: flagged district_mismatch in data.json but point lies in its district")
+        if c["i"] in issues and c.get("g") != "district_mismatch":
+            errors.append(f"{c['i']}: point lies outside its district but g is {c.get('g')!r}, not district_mismatch")
+
+    # meta figures that can be recounted from the records.
+    meta = d["meta"]
+    ird = Counter(c.get("ird") for c in ch)
+    for k in ("n", "p", "x"):
+        if meta["ird"].get(k) != ird[k]:
+            errors.append(f"meta.ird.{k} is {meta['ird'].get(k)}, but {ird[k]} churches have ird == {k!r}")
+    per_d = Counter(c.get("d") for c in ch)
+    for row in meta["coverage"]:
+        if row[3] != per_d[row[0]]:
+            errors.append(f"meta.coverage {row[0]}: total {row[3]}, but {per_d[row[0]]} churches name that district")
 
     if "--update-known" in sys.argv:
         KNOWN.parent.mkdir(exist_ok=True)

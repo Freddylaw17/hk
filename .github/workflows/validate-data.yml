@@ -21,3 +21,5 @@ jobs:
         run: python3 scripts/validate.py
       - name: Every file the page loads exists
         run: python3 scripts/check_assets.py
+      - name: Shared-points review list is current
+        run: python3 scripts/review_shared_points.py --check

@@ -20,6 +20,7 @@ social-service and transport data for the 18 districts.
 | `church_*_audit.csv` | Audit trails for attendance, founding years and names/denominations 查核紀錄 |
 | `exports/` | Generated CSV and GeoJSON for reuse 可供重用的 CSV 及 GeoJSON |
 | `bm/`, `t3d/` | Saved base-map and 3D tiles 已保存的底圖及立體圖塊 |
+| `data/review/hk_shared_points.csv` | Churches that share exactly one map point, grouped and classed for review 同一座標的教會（待查） |
 | `scripts/` | Build and validation scripts 建置及檢查程式 |
 
 ### Fields in `exports/churches.csv`
@@ -40,15 +41,33 @@ m published by parish), `venue_type`, `lat`, `lon`, `geocode_quality`
 ## Checks 檢查
 
 ```sh
-python3 scripts/build.py --check   # exports/ matches data.json
-python3 scripts/validate.py        # ids, required fields, every point inside HK and its district
-python3 scripts/check_assets.py    # every file the page loads exists
+python3 scripts/build.py --check                 # exports/ matches data.json
+python3 scripts/validate.py                      # ids, fields, points, flags, meta counts
+python3 scripts/check_assets.py                  # every file the page loads exists
+python3 scripts/review_shared_points.py --check  # the shared-points review list is current
 ```
 
 `validate.py` tests each church point against the district polygons in
-`d18.json`. 22 points fall in a neighbouring district; all 22 are already
-marked `district_mismatch` in the data and listed in `data/known_issues.json`.
-The check fails on any new mismatch.
+`d18.json`. 22 points fall in a neighbouring district; all 22 are marked
+`district_mismatch` in the data and listed in `data/known_issues.json`. The
+flag must agree both ways: a new mismatch fails, and so does a flag on a point
+that lies inside its district. It also checks that the Research page figures
+that can be recounted from the records equal the counts: `meta.ird` (859 on the
+s88 list, 456 through their parent body, 240 not found) and the churches per
+district in `meta.coverage`. Other `meta` figures come from outside sources or
+from analyses not in this repository, and are not checked.
+
+**Shared map points 同一座標.** 356 churches share 135 exact points.
+`scripts/review_shared_points.py` compares their addresses and classes each group:
+
+| Class | Groups | Churches | Meaning |
+|---|---|---|---|
+| `same_building` | 116 | 314 | Same building or street number; only the floor or unit differs. Expected. |
+| `different_address` | 18 | 40 | Another building or street number: at least one point is probably wrong. **Check these.** |
+| `missing_address` | 1 | 2 | No address to compare. |
+
+A hand check found 30 of 30 sampled `same_building` groups right, and 1 of the 18
+`different_address` groups arguable (two wings of one shopping centre).
 
 ## Run locally 本機執行
 
