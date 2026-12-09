@@ -2,6 +2,7 @@
 .enx{font-size:12px;color:var(--muted);margin:2px 0 4px}
 
 .ncx{display:inline-block;margin:2px 0 4px;background:#fff3cd;color:#6b3f00;border:1px solid #c98a00;border-radius:4px;padding:0 5px;font-size:12px;font-weight:700}
+.fbt{font-size:12px;font-weight:600;margin-left:6px;white-space:nowrap;align-self:center}
 .fbk{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#ddd);font-size:13px}.fbk a{display:inline-block;font-weight:600;padding:8px 0}.fbk span{display:block;color:var(--muted,#666)}
 </style></head><body>
 <title>Hong Kong 1500 Churches and Community Data 香港 1500 間教會與社區數據</title>
@@ -891,7 +892,7 @@ function openCard(r,fly){
   const st=r.mt&&MTRS[r.mt[0]];
   $('#card').classList.remove('full');$('#card').scrollTop=0;
   $('#card').innerHTML=`<button class="close" type="button" aria-label="Close 關閉">×</button><div class="card-in">
-   <div class="tags"><span class="tag">${B(TRAD[r.t])}</span><span class="tag"><span class="dot" style="background:${cv(FAMC[r.f])}"></span>${B(FAM[r.f])}</span></div>
+   <div class="tags"><span class="tag">${B(TRAD[r.t])}</span><span class="tag"><span class="dot" style="background:${cv(FAMC[r.f])}"></span>${B(FAM[r.f])}</span><a class="fbt" href="${fbUrl(r)}" target="_blank" rel="noopener">Suggest a correction 回報更正</a></div>
    <div><h2>${esc(nameEN(r))}</h2>${r.nc?'<div class="ncx">⚠ Not confirmed: the directory gives no address or website 未能確認：名錄沒有地址或網站</div>':''}${r.e&&r.enx?'<div class="enx">English name not official, a rendering of the Chinese name 非官方英文譯名</div>':''}${nameZH(r)?`<div class="nz">${esc(nameZH(r))}</div>`:''}</div>
    <div class="big">${r.att?`<div class="bigatt"><b>${attN(r.att)}</b><span>${r.att.k==='att'?'attendance 出席':'members 會友'} · ${esc(String(r.att.y||'year?').slice(0,12))}</span>${attBadge(r.att)}</div>`:''}<div><b>${near??'–'}</b><span>churches within 500 m 500 米內教會</span></div><div><b>${!r.mt?'–':farMT(r)?(r.mt[2]/1000).toFixed(1)+' km':fmt(r.mt[2])+' m'}</b><span>to ${r.mt?esc(r.mt[1]+' '+r.mt[0]):'MTR'}</span></div></div>
    <details class="filters" open><summary><span>Contact and location 聯絡及位置</span></summary><div class="fbody"><dl class="kv">
