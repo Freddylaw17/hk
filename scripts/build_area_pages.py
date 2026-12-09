@@ -125,7 +125,7 @@ def build():
 <div class="tw"><table><tr><th>Church 教會</th><th>Denomination 宗派</th><th>Address 地址</th><th>MTR 港鐵</th></tr>{trs}</table></div>
 <p class="note">Figures as of {e(asof)}. Sources and method: <a href="https://github.com/Freddylaw17/hk">github.com/Freddylaw17/hk</a>.</p>"""
         ld = {"@context": "https://schema.org", "@graph": [
-            {"@type": "WebPage", "url": url, "name": title, "description": desc, "inLanguage": ["en", "zh-Hant-HK"],
+            {"@type": "WebPage", "url": url, "name": title, "description": desc, "inLanguage": ["en", "zh-Hant-HK"], "dateModified": asof,
              "isPartOf": {"@type": "WebSite", "name": "Church Maps 教會地圖", "url": "https://churchmaps.org/"},
              "about": {"@type": "AdministrativeArea", "name": f"{en} District, Hong Kong", "alternateName": zh},
              "author": {"@type": "Person", "name": "Freddy Law", "url": "https://linktr.ee/freddylaw"}},
@@ -151,12 +151,85 @@ def build():
 <p class="lead">{e(fz)}</p><p>{e(fe)}</p>
 <p class="note">Ranked by churches per 10,000 people, fewest first: churches in the district ÷ 2025 population × 10,000, as on the map. 按每萬人教會數排列，由少至多：區內教會數 ÷ 2025 年人口 × 10,000，與地圖相同。</p>
 <div class="tw"><table><tr><th>Rank</th><th>District 地區</th><th>Churches 教會</th><th>Population 2025 人口</th><th>Per 10,000 每萬人</th><th>&gt;15 min walk 步行15分鐘外</th></tr>{trs}</table></div>
-<p><a class="btn" href="{BASE}">Open the map 打開地圖</a></p>
+<p><a class="btn" href="{BASE}">Open the map 打開地圖</a><a class="btn" href="{BASE}facts/" style="background:#fff;color:#3b2a8f;border:1px solid #3b2a8f">Key facts 數據重點</a></p>
 <p class="note">Figures as of {e(asof)}. Sources and method: <a href="https://github.com/Freddylaw17/hk">github.com/Freddylaw17/hk</a>.</p>"""
     ld = {"@context": "https://schema.org", "@type": "WebPage", "url": url, "name": title, "description": f"{fz} {fe}",
-          "inLanguage": ["en", "zh-Hant-HK"], "isPartOf": {"@type": "WebSite", "name": "Church Maps 教會地圖", "url": "https://churchmaps.org/"}}
+          "inLanguage": ["en", "zh-Hant-HK"], "dateModified": asof, "isPartOf": {"@type": "WebSite", "name": "Church Maps 教會地圖", "url": "https://churchmaps.org/"}}
     out["district/index.html"] = page(title, f"{fz} {fe}", url, body, ld)
+    out["facts/index.html"] = facts(J, D, CH, order, FAM, asof)
     return out
+
+
+def facts(J, D, CH, order, FAM, asof):
+    """Key facts as bilingual question and answer pairs, every number computed from data.json."""
+    from collections import Counter
+    n = len(CH)
+    t = Counter(c.get("t") for c in CH)
+    p25 = sum(v["pop25"] for v in D.values())
+    p21 = sum(v["pop21"] for v in D.values())
+    out15 = sum(v["out15"] * v["pop21"] for v in D.values()) / p21
+    far = max(D, key=lambda k: D[k]["out15"])
+    lo, hi = order[:3], order[-1]
+    ven = Counter(c.get("v") for c in CH)
+    fam = [(k, m) for k, m in Counter(c.get("f") for c in CH).most_common() if k in FAM and k not in ("unclass", "independent")][:3]
+    mtr5 = sum(1 for c in CH if isinstance(c.get("mt"), list) and len(c["mt"]) == 3 and c["mt"][2] <= 500)
+    eng = sum(1 for c in CH if "en" in (c.get("l") or []))
+    en_ = lambda k: D[k]["en"]
+    pc = lambda x: f"{100 * x / n:.0f}%"
+    qa = [
+        ("香港有多少間教會？How many churches are there in Hong Kong?",
+         f"地圖收錄 {num(n)} 間教會（基督教 {num(t['P'])}、天主教 {t['C']}、東正教 {t['O']}），資料截至 {asof}。"
+         f"The map lists {num(n)} churches ({num(t['P'])} Protestant, {t['C']} Catholic, {t['O']} Orthodox), as of {asof}."),
+        ("香港平均每間教會對應多少人？How many people are there for each church?",
+         f"約 {num(round(p25 / n, -1))} 人，即每萬人 {n / p25 * 1e4:.2f} 間（2025 年人口 {num(p25)}）。"
+         f"About {num(round(p25 / n, -1))} people per church, or {n / p25 * 1e4:.2f} churches per 10,000 people (2025 population {num(p25)})."),
+        ("哪一區每人教會最少？Which district has the fewest churches per person?",
+         f"{lo[0]}，每萬人 {D[lo[0]]['per10k']:.2f} 間；其次是{lo[1]}（{D[lo[1]]['per10k']:.2f}）及{lo[2]}（{D[lo[2]]['per10k']:.2f}）。"
+         f"{en_(lo[0])}, with {D[lo[0]]['per10k']:.2f} per 10,000 people, then {en_(lo[1])} and {en_(lo[2])}."),
+        ("哪一區每人教會最多？Which district has the most churches per person?",
+         f"{hi}，每萬人 {D[hi]['per10k']:.2f} 間。{en_(hi)}, with {D[hi]['per10k']:.2f} per 10,000 people."),
+        ("多少香港人住在步行 15 分鐘內沒有教會的地方？How many people live more than 15 minutes' walk from a church?",
+         f"約 {out15:.0f}%（按 2021 年人口加權）；比例最高的是{far}（{D[far]['out15']:.1f}%）。"
+         f"About {out15:.0f}% of residents (2021 population); the highest share is in {en_(far)} ({D[far]['out15']:.1f}%). "
+         f"Walking distance is measured along streets and paths (OpenStreetMap)."),
+        ("香港教會多在甚麼地方聚會？Where do Hong Kong churches meet?",
+         f"{num(ven['estate'])} 間（{pc(ven['estate'])}）在屋邨、屋苑或村內，{ven['commercial']} 間（{pc(ven['commercial'])}）在商業大廈，"
+         f"{ven['school']} 間（{pc(ven['school'])}）在學校。"
+         f"{ven['estate']} ({pc(ven['estate'])}) meet in housing estates or villages, {ven['commercial']} ({pc(ven['commercial'])}) "
+         f"in commercial buildings and {ven['school']} ({pc(ven['school'])}) in schools."),
+        ("哪些宗派的堂會最多？Which church families have the most congregations?",
+         "；".join(f"{FAM[k][0]} {m}" for k, m in fam) + "。" +
+         ", ".join(f"{FAM[k][1]} {m}" for k, m in fam) + "."),
+        ("多少教會近港鐵站？How many churches are near an MTR station?",
+         f"{mtr5} 間（{pc(mtr5)}）位於港鐵站 500 米範圍內。{mtr5} ({pc(mtr5)}) are within 500 m of an MTR station."),
+        ("多少教會有英語崇拜？How many churches worship in English?",
+         f"最少 {eng} 間列明有英語聚會；資料只計已公開的語言。At least {eng} list English as a language of worship; "
+         f"only published languages are counted."),
+        ("資料來自哪裏？Where does the data come from?",
+         "香港教會更新運動教會名錄、天主教香港教區、維基百科、OpenStreetMap、各教會網站；社區數據來自政府統計處 2021 年人口普查、"
+         "規劃署人口推算、教育局、社會福利署及地址查詢服務。數據以 ODbL 授權公開。"
+         "The HKCRM church directory, the Catholic Diocese, Wikipedia, OpenStreetMap and church websites; community data from "
+         "the 2021 Census, Planning Department projections, the Education Bureau, the Social Welfare Department and the "
+         "Address Lookup Service. Open data under the ODbL."),
+    ]
+    url = f"{BASE}facts/"
+    title = f"香港教會數據重點 · Hong Kong churches: key facts ({asof}) | Church Maps"
+    desc = (f"香港 {num(n)} 間教會；{lo[0]}每萬人教會最少（{D[lo[0]]['per10k']:.2f}）。"
+            f"{num(n)} churches in Hong Kong; {en_(lo[0])} has the fewest per person ({D[lo[0]]['per10k']:.2f} per 10,000).")
+    items = "".join(f"<h2>{e(q)}</h2><p>{e(a_)}</p>" for q, a_ in qa)
+    body = f"""<nav class="crumbs"><a href="https://churchmaps.org/">Church Maps</a> › <a href="{BASE}">Hong Kong 香港</a> › Key facts 數據重點</nav>
+<h1>香港教會數據重點 · Hong Kong churches: key facts</h1>
+<p class="note">資料截至 {e(asof)}。本頁所有數字均由地圖的開放數據計算。Data as of {e(asof)}; every figure is computed from the map's open data.
+Please cite 引用：Freddy Law, <i>Hong Kong 1500 Churches and Community Data</i>, churchmaps.org/hk.</p>
+{items}
+<p><a class="btn" href="{BASE}">Open the map 打開地圖</a><a class="btn" href="{BASE}district/" style="background:#fff;color:#3b2a8f;border:1px solid #3b2a8f">18 districts 十八區</a></p>"""
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "WebPage", "url": url, "name": title, "description": desc, "inLanguage": ["en", "zh-Hant-HK"],
+         "dateModified": asof, "isPartOf": {"@type": "WebSite", "name": "Church Maps 教會地圖", "url": "https://churchmaps.org/"},
+         "author": {"@type": "Person", "name": "Freddy Law", "url": "https://linktr.ee/freddylaw"}},
+        {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q,
+                                             "acceptedAnswer": {"@type": "Answer", "text": a_}} for q, a_ in qa]}]}
+    return page(title, desc, url, body, ld)
 
 
 def main():
@@ -173,7 +246,7 @@ def main():
             open(p, "w", encoding="utf-8").write(txt)
     if check and bad:
         sys.exit("Out of date (run scripts/build_area_pages.py): " + ", ".join(bad))
-    print(f"{len(pages)} district pages {'up to date' if check else 'written'}")
+    print(f"{len(pages)} pages {'up to date' if check else 'written'}")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,12 @@
 # Changelog
 
+
+## 9 December 2026 (key facts 數據重點)
+
+- New bilingual page `/hk/facts/`: ten questions and answers computed from
+  `data.json` by `scripts/build_area_pages.py`, with FAQPage structured data.
+  District pages now carry `dateModified`.
+- IndexNow: after each GitHub Pages build, the site's URLs are sent to Bing.
 ## 9 December 2026 (later)
 
 Data, from the Government's Address Lookup Service (fetched in GitHub Actions,
