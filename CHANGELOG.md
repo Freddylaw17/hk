@@ -1,6 +1,17 @@
 # Changelog
 
 
+## 10 December 2026 (dark mode: search suggestions could not be read)
+
+- In dark mode the search suggestions showed pale text on a white box (contrast
+  1.16 to 1). The box took its text colour from the theme but not its
+  background, and its dark rule looked for a class the page never sets. The box
+  and its labels now follow the theme.
+- Links in a map popup used Leaflet's default blue, which was dim on the dark
+  panel (3.4 to 1). They now use the page's accent colour.
+- The dark-mode test now also types in the search box and checks the
+  suggestions, which is the case the first version of the test missed.
+
 ## 10 December 2026 (dark mode: attendance notes could not be read)
 
 - In dark mode the notes "Year not stated" and "Old figure, over 5 years" on a

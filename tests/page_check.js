@@ -164,6 +164,10 @@ const SCAN = () => {
     const bad = {}, add = o => Object.assign(bad, o);
     add(await page.evaluate(SCAN));
     try {
+      for (const q of ['金', 'zzzzqq']) { await page.fill('#q', ''); await page.click('#q'); await page.keyboard.type(q, {delay: 30}); await page.waitForTimeout(500); add(await page.evaluate(SCAN)); }
+      const sg = await page.evaluate(() => { const e = document.getElementById('sg9'); return !!e && !e.hidden; });
+      if (!sg) errs.push('the search suggestions did not open');
+      await page.fill('#q', ''); await page.keyboard.press('Escape'); await page.waitForTimeout(400);
       await page.click('#dotsnow'); await page.waitForTimeout(500);
       const n = await page.$$eval('#list > *', e => e.length);
       for (const i of [0, 5, 20, 30, 36, 60]) { if (i < n) { await page.evaluate(i => document.querySelectorAll('#list > *')[i].click(), i); await page.waitForTimeout(250); add(await page.evaluate(SCAN)); } }
