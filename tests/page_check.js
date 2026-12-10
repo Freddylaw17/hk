@@ -88,6 +88,16 @@ const onMap = page => page.evaluate(() => {
     const tv = await page.$eval('#shell', e => e.dataset.view);
     await page.click('.views button[data-v="map"]'); await page.waitForTimeout(400);
     check(tv === 'table' && await page.$eval('#shell', e => e.dataset.view) === 'map', 'Compare opens the table and the map comes back');
+    const onScreen = sel => page.evaluate(sel => { const e = document.querySelector(sel); if (!e || getComputedStyle(e).display === 'none') return false; const r = e.getBoundingClientRect(); return r.height > 0 && r.top < innerHeight && r.bottom > 0; }, sel);
+    const shown = {};
+    for (const [v, sel] of [['research', '#v-research'], ['method', '#v-method, #v-denom']]) {
+      await page.click(`.views button[data-v="${v}"]`); await page.waitForTimeout(400); await page.evaluate(() => scrollTo(0, 0));
+      shown[v] = await onScreen(sel) && !(await onScreen('#side')) && !(await onScreen('#lmap')); }
+    await page.click('#uxcmp'); await page.waitForTimeout(400); await page.evaluate(() => scrollTo(0, 0));
+    shown.table = await onScreen('#v-table') && !(await onScreen('#side')) && !(await onScreen('#lmap'));
+    await page.click('.views button[data-v="map"]'); await page.waitForTimeout(400);
+    check(shown.table && shown.research && shown.method && await onScreen('#lmap'), `Compare, Findings and Method each replace the map and list on screen (${JSON.stringify(shown)})`);
+
     await page.click('#aboutbtn'); await page.waitForTimeout(300);
     check(await page.evaluate(() => { const a = document.getElementById('aboutsheet'); return !!a && !a.hidden; }), 'the About sheet opens');
     await page.keyboard.press('Escape');

@@ -506,6 +506,7 @@ a.btn{display:inline-block;text-decoration:none}.pop a.btn,.leaflet-popup-conten
   .views button .vz{display:none}.views button .vzs{display:block}
   #sharev .svt{display:none}#sharev{min-width:36px;min-height:36px}
   .app{display:flex!important;flex-direction:column}
+  .shell:not([data-view="map"]) .app{display:none!important}
   .main{order:1!important;height:70vh!important;flex:none}
   .side{display:flex!important;order:2!important;flex-direction:column;border-right:0;overflow:visible!important}
   .stabs{top:0}
@@ -1314,7 +1315,7 @@ function renderMethod(){const m=M,gc=m.geo_check,cnt=k=>CH.filter(r=>r.ws===k).l
   <p class="hint">Made by <a href="https://linktr.ee/freddylaw" target="_blank" rel="noopener">Freddy Law</a> 製作.</p>`;}
 // ---------- views ----------
 let fitted=false;
-function setView(v){v=({trends:'districts',denom:'method'})[v]||v;const SH={districts:['trends'],method:['denom']};$('#shell').dataset.view=v;$$('.views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+function setView(v){v=({trends:'districts',denom:'method'})[v]||v;const SH={districts:['trends'],method:['denom']};$('#shell').dataset.view=v;if(innerWidth<=820)scrollTo(0,0);$$('.views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
   ['table','districts','trends','research','denom','method'].forEach(k=>$('#v-'+k).hidden=!(k===v||(SH[v]||[]).includes(k)));
   if(v==='map')setTimeout(()=>{map.invalidateSize();if(!fitted){fitted=true;map.fitBounds(LL.geoJSON(G18).getBounds(),{padding:[10,10]})}},60);
   if(typeof saveState==='function')saveState()}

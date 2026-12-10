@@ -1,6 +1,20 @@
 # Changelog
 
 
+## 10 December 2026 (phone: Compare, Findings and Method did nothing)
+
+- On a phone, tapping Compare, Findings or Method changed the highlighted button
+  but the screen stayed the same. The page did open, but below the map and the
+  church list (about 13,000 px down), because a phone-only rule that lays out
+  the map and list was marked `!important` and beat the rule that hides them.
+  The hiding rule now wins on phones too, and the page goes back to the top
+  when the view changes.
+- The fault was in the page from the first published version; it was not caused
+  by the speed work of 9 December.
+- `tests/page_check.js` now checks that each of these views is on screen after
+  its button is used and that the map and list are not. Before, it only checked
+  that the page's state had changed, which is why it missed this.
+
 ## 9 December 2026 (page check in a real browser)
 
 - New `tests/page_check.js`, run by GitHub Actions on every push next to the data
