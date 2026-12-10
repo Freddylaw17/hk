@@ -144,7 +144,10 @@ const SCAN = () => {
     check(found > 0 && found < nCh, `search narrows the list (${found} for "baptist")`);
     await page.click('#list > *'); await page.waitForTimeout(700);
     check(await page.evaluate(() => !document.getElementById('card').hidden), 'a church card opens from the list');
+    await page.evaluate(() => { window.__copied = null; navigator.clipboard.writeText = t => { window.__copied = t; return Promise.resolve(); }; });
     await page.click('#sharev'); await page.waitForTimeout(300);
+    const copied = await page.evaluate(() => window.__copied);
+    check(copied === await page.evaluate(() => location.href) && copied.startsWith(base + '/#v-'), `Copy link copies this page's own address (${String(copied).slice(0, 60)})`);
     const hash = await page.evaluate(() => location.hash);
     check(/^#v-/.test(hash), 'Copy link saves the view in the address');
     check(errs.length === 0, 'no JavaScript errors after using the controls' + (errs.length ? ': ' + errs[0] : ''));

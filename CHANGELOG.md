@@ -1,6 +1,14 @@
 # Changelog
 
 
+## 10 December 2026 (Copy link copied the old address)
+
+- "Copy link" put a `claude.ai/artifact/…` address on the clipboard, the place
+  this map was first published, while the address bar showed `churchmaps.org/hk/`.
+  The address had been written into the code and was not changed when the map
+  moved. It now copies the address of the page you are on. Reported by a reader.
+- `tests/page_check.js` now checks that the copied text is the page's own address.
+
 ## 10 December 2026 (dark mode: search suggestions could not be read)
 
 - In dark mode the search suggestions showed pale text on a white box (contrast

@@ -1386,7 +1386,7 @@ function applyState(o){if(!o)return;stReady=false;
  document.addEventListener('click',e=>{if(e.target.closest('#card .close,#legend .it,#lgnone,#lgall'))setTimeout(saveState,0)});
  const sb=document.getElementById('sharev')||document.createElement('button');sb.type='button';sb.className='xbtn';sb.id='sharev';sb.textContent='Copy link to this view 複製此檢視連結';
  sb.textContent='Copy link 複製連結';sb.title='Copy a link that opens this view with the same filters, layers and place';const xb=$('.listhead .xbtns');if(xb)xb.prepend(sb);
- sb.onclick=async()=>{saveState(true);const u='https://claude.ai/artifact/2EpxgteW1Aqzz7GgYQWY9y'+location.hash;let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(e){}
+ sb.onclick=async()=>{saveState(true);const u=(/^https?:$/.test(location.protocol)?location.origin+location.pathname:'https://churchmaps.org/hk/')+location.hash;let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(e){}
    toast(ok?'Link copied. It opens the same filters, layers and place. 已複製連結。':'Copy was blocked. Link 連結: '+u)};
  window.HKUX={snapState,applyState,enc,dec};}
 {
