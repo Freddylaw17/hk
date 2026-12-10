@@ -102,7 +102,7 @@ def build():
                    f"{v['per10k']:.2f} churches per 10,000 people, {rk_en} of Hong Kong's 18 districts. "
                    f"About {v['out15']:.1f}% of residents live more than 15 minutes' walk from any church.")
         title = f"Churches in {en}, Hong Kong · {zh}教會 | Church Maps"
-        desc = f"{fact_zh} {fact_en}"[:300]
+        desc = short(fact_zh, 60) + " " + short(fact_en, 150)
         trs = "".join(
             f"<tr><td>{e(c.get('n') or '')}<br>{e(c.get('e') or '')}</td><td>{e(c.get('den') or ' '.join(FAM.get(c.get('f'), ('', ''))) or TRAD.get(c.get('t'), ''))}</td>"
             f"<td>{e(c.get('a') or '')}</td><td>{e(mtr(c.get('mt')))}</td></tr>"
@@ -231,6 +231,18 @@ Please cite 引用：Freddy Law, <i>Hong Kong 1500 Churches and Community Data</
         {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q,
                                              "acceptedAnswer": {"@type": "Answer", "text": a_}} for q, a_ in qa]}]}
     return page(title, desc, url, body, ld)
+
+
+def short(text, n=160):
+    """A meta description: whole sentences only, as many as fit in n characters (always the first)."""
+    import re
+    parts = re.split(r"(?<=\.)\s+|(?<=。)\s*", text.strip())
+    out = ""
+    for p in parts:
+        if out and len(out) + 1 + len(p) > n:
+            break
+        out = (out + " " + p).strip()
+    return out
 
 
 def home_page(root, date):

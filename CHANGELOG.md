@@ -1,5 +1,11 @@
 # Changelog
 
+## 10 December 2026 (search results: descriptions)
+
+- Descriptions for search results are shorter. District pages give one Chinese
+  sentence and one English sentence, each complete, instead of text cut off in
+  the middle of a word. The map page's English sentence is shorter.
+
 ## 10 December 2026 (dates that search engines and AI assistants read)
 
 - `data.json` now records when the data was last revised (9 December 2026, the
