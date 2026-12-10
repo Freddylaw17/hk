@@ -161,6 +161,17 @@ const SCAN = () => {
     check(cls <= CLS_BUDGET, `layout shift ${cls.toFixed(3)} within ${CLS_BUDGET}`);
     await ctx.close();
 
+    console.log(`${name}: a church card starts with what a visitor needs`);
+    ({ctx, page, errs} = await open(browser, base, opt));
+    await page.fill('#q', 'Rhenish'); await page.waitForTimeout(900);
+    await page.evaluate(() => { const e = document.querySelector('#list .item, #list li, #list [data-i]'); e && e.click(); }); await page.waitForTimeout(900);
+    const cc = await page.evaluate(() => { const ci = document.querySelector('#card .card-in'); if (!ci) return null; const k = [...ci.children], ix = q => k.findIndex(x => x.matches(q)), go = ci.querySelector('.go');
+      return {h2: k.findIndex(x => x.querySelector(':scope > h2')), go: ix('.go'), big: ix('.big'), tags: ix('.tags'), text: go ? go.innerText : '', links: go ? [...go.querySelectorAll('a')].map(a => a.textContent.trim() + '|' + a.href) : []}; });
+    check(cc && cc.h2 === 0 && cc.go === 1 && cc.go < cc.big && cc.big < cc.tags, 'order: name, then where/language/website, then figures, with tradition tags and the correction link lower down');
+    check(cc && /Where 地點/.test(cc.text) && /Language 語言/.test(cc.text) && cc.links.some(l => /^Church website 教會網站.*\|https?:/.test(l)) && cc.links.some(l => /^Directions 路線.*google\.com\/maps/.test(l)), 'the first block gives the place, language, the church website and directions');
+    check(errs.length === 0, 'no JavaScript errors' + (errs.length ? ': ' + errs[0] : ''));
+    await ctx.close();
+
     console.log(`${name}: the legend and area card say what the colours mean`);
     ({ctx, page, errs} = await open(browser, base, opt));
     const txt = q => page.evaluate(q => { const e = document.querySelector(q); return e ? e.textContent : ''; }, q);

@@ -1,5 +1,15 @@
 # Changelog
 
+## 10 December 2026 (church card: what a visitor needs comes first)
+
+- A church card now opens with the name, then one block: address, district and
+  nearest MTR, worship language, and buttons for the church's own website and
+  directions. It says plainly that service times are not in this dataset.
+- A church with no address in the directory says so and offers no directions.
+- The tradition and denomination tags and the "Suggest a correction" link moved
+  down, above "Denomination and history".
+- `tests/page_check.js` checks the order and the contents of the first block.
+
 ## 10 December 2026 (the legend says what dark means; an area card gives the Hong Kong reference)
 
 - The area legend now opens with a line saying which way the colours run:

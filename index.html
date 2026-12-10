@@ -3,6 +3,9 @@
 
 .ncx{display:inline-block;margin:2px 0 4px;background:#fff3cd;color:#6b3f00;border:1px solid #c98a00;border-radius:4px;padding:0 5px;font-size:12px;font-weight:700}
 .fbt{font-size:12px;font-weight:600;margin-left:6px;white-space:nowrap;align-self:center}
+.go{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.go dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0}.go dt{font-size:12px;color:var(--muted);padding-top:2px}.go dd{margin:0;font-size:14px;line-height:1.35;overflow-wrap:anywhere}.go small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.go-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.go-b{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-weight:600;font-size:14px;text-decoration:none;color:var(--ink)}.go-b.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#fff)}
+.go-n{font-size:12px;color:var(--muted);margin-top:6px}.tagslow{margin-top:12px}
 .fbk{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#ddd);font-size:13px}.fbk a{display:inline-block;font-weight:600;padding:8px 0}.fbk span{display:block;color:var(--muted,#666)}
 </style><meta name="description" content="香港 1,555 間教會地圖，覆蓋 18 區及 452 個選區，配合人口普查、人口推算、港鐵及新屋苑規劃。Free map of 1,555 Hong Kong churches with census and community data, for churches, mission agencies and researchers to plan with.">
 <link rel="canonical" href="https://churchmaps.org/hk/">
@@ -1034,6 +1037,12 @@ function drawGi(){giLayer.clearLayers();if(!$('#L-gi').checked||unit==='d18'){ma
 const langLine=r=>r.l.map(k=>B(LANGS[k])||esc(k)).join(' · ')+` <span class="${r.lb==='m'?'tm':'ti'}">${B(LB[r.lb])}</span>`;
 const FB_FORM='https://docs.google.com/forms/d/e/1FAIpQLSdaLDKCJtkuvz92Xxd69RItHqAGXkJtExk556lm7zQhsX7q_A/viewform';
 function fbUrl(r){const e=encodeURIComponent;let u=FB_FORM+'?usp=pp_url&entry.548406283='+e('Hong Kong 香港');if(r)u+='&entry.1441570265='+e(r.i)+'&entry.1167848096='+e([nameEN(r),nameZH(r)].filter(Boolean).join(' '));return esc(u)}
+/* the first thing on a church card: where it meets, in what language, and its own site */
+function goBlock(r){const rows=[],url=r.w?(/^https?:/.test(r.w)?r.w:'http://'+r.w):'';
+  rows.push(['Where 地點',r.a?`${esc(r.a)}<small>${dn(r.d)}${r.mt&&!farMT(r)?` · ${esc(r.mt[1]+' '+r.mt[0])} ${fmt(r.mt[2])} m`:''}</small>`:`${dn(r.d)}<small>No address in the directory. Check with the church before you go. 名錄沒有地址，前往前請先向教會查詢。</small>`]);
+  if(r.l&&r.l.length)rows.push(['Language 語言',langLine(r)]);
+  const acts=[url?`<a class="go-b pri" href="${esc(url)}" target="_blank" rel="noopener">Church website 教會網站 ↗</a>`:'',r.a&&!r.nc?`<a class="go-b" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.a)}" target="_blank" rel="noopener">Directions 路線 ↗</a>`:''].filter(Boolean).join('');
+  return `<div class="go" id="go"><dl>${rows.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl>${acts?`<div class="go-a">${acts}</div>`:''}<div class="go-n">Service times are not in this dataset; see the church's own site. 本數據未收錄崇拜時間，請參閱教會網站。</div></div>`}
 function openCard(r,fly){
   sel=r;const w=r.w?`<a href="${esc(/^https?:/.test(r.w)?r.w:'http://'+r.w)}" target="_blank" rel="noopener">${esc(r.w.replace(/^https?:\/\//,'').slice(0,42))}</a>`:'–';
   const wsc=r.ws==='active'?'good':r.ws==='down'||r.ws==='parked'?'bad':'';
@@ -1041,8 +1050,8 @@ function openCard(r,fly){
   const st=r.mt&&MTRS[r.mt[0]];
   $('#card').classList.remove('full');$('#card').scrollTop=0;
   $('#card').innerHTML=`<button class="close" type="button" aria-label="Close 關閉">×</button><div class="card-in">
-   <div class="tags"><span class="tag">${B(TRAD[r.t])}</span><span class="tag"><span class="dot" style="background:${cv(FAMC[r.f])}"></span>${B(FAM[r.f])}</span><a class="fbt" href="${fbUrl(r)}" target="_blank" rel="noopener">Suggest a correction 回報更正</a></div>
    <div><h2>${esc(nameEN(r))}</h2>${r.nc?'<div class="ncx">⚠ Not confirmed: the directory gives no address or website 未能確認：名錄沒有地址或網站</div>':''}${r.e&&r.enx?'<div class="enx">English name not official, a rendering of the Chinese name 非官方英文譯名</div>':''}${nameZH(r)?`<div class="nz">${esc(nameZH(r))}</div>`:''}</div>
+   ${goBlock(r)}
    <div class="big">${r.att?`<div class="bigatt"><b>${attN(r.att)}</b><span>${r.att.k==='att'?'attendance 出席':'members 會友'} · ${esc(String(r.att.y||'year?').slice(0,12))}</span>${attBadge(r.att)}</div>`:''}<div><b>${near??'–'}</b><span>churches within 500 m 500 米內教會</span></div><div><b>${!r.mt?'–':farMT(r)?(r.mt[2]/1000).toFixed(1)+' km':fmt(r.mt[2])+' m'}</b><span>to ${r.mt?esc(r.mt[1]+' '+r.mt[0]):'MTR'}</span></div></div>
    <details class="filters" open><summary><span>Contact and location 聯絡及位置</span></summary><div class="fbody"><dl class="kv">
     <dt>District 地區</dt><dd>${dn(r.d)}</dd>
@@ -1052,6 +1061,7 @@ function openCard(r,fly){
     ${r.h?`<dt>Contact 負責人</dt><dd>${esc(r.h)}</dd>`:''}
     ${r.w?`<dt>Website 網站</dt><dd>${w}</dd>`:''}
    </dl></div></details>
+   <div class="tags tagslow"><span class="tag">${B(TRAD[r.t])}</span><span class="tag"><span class="dot" style="background:${cv(FAMC[r.f])}"></span>${B(FAM[r.f])}</span><a class="fbt" href="${fbUrl(r)}" target="_blank" rel="noopener">Suggest a correction 回報更正</a></div>
    <details class="filters"><summary><span>Denomination and history 宗派及歷史</span></summary><div class="fbody"><dl class="kv">
     <dt>Denomination 宗派</dt><dd>${B(FAM[r.f])} ${r.fb==='name'?'<span class="ti">from the name 由名稱推斷</span>':''}</dd>
     ${r.den&&DENN[r.den]>1?`<dt>Network 所屬聯會</dt><dd>${D.dene&&D.dene[r.den]?esc(D.dene[r.den])+' ':''}${esc(r.den)}</dd>`:''}
