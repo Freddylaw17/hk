@@ -482,6 +482,9 @@ a.btn{display:inline-block;text-decoration:none}.pop a.btn,.leaflet-popup-conten
 .wl-bar button.dim{opacity:.2;position:static;inset:auto;background-blend-mode:normal}
 .wl-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
 .wl-ends b{color:var(--ink)}
+.wl-mean{font-size:13px;line-height:1.3;color:var(--ink);font-weight:600;margin:2px 0 6px}.wl-mean span{font-weight:500}
+.wl-st{list-style:none;margin:6px 0 0;padding:0;font-size:12px;line-height:1.3;color:var(--muted)}.wl-st li{display:flex;gap:6px;align-items:flex-start;margin-top:4px}.wl-st i{flex:none;width:14px;height:14px;border-radius:3px;margin-top:1px;border:1px solid var(--line)}.wl-st i.nc{background:var(--land)}.wl-st b{color:var(--ink)}
+.pref{margin:6px 0 8px;padding:8px 10px;border-radius:8px;background:var(--panel2,rgba(127,127,127,.12));font-size:13px;line-height:1.35}.pref-m{font-weight:600}.pref-m span{font-weight:500}.pref-r{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:3px;color:var(--muted)}.pref-r b{color:var(--ink)}
 .bivrow{display:flex;gap:10px;align-items:center;margin-top:6px}.bivrow .bivg{flex:none}.bivk{font-size:12px;display:flex;flex-direction:column;gap:2px}
 /* card */
 .cardmore{display:none!important}
@@ -834,7 +837,7 @@ function setBase(k){baseKey=k;if(k==='plain'){baseGroup.clearLayers();drawAreas(
 const cvR=LL.canvas({padding:.3,tolerance:3}), cvA=cvR, cvM=cvR;
 let selArea=null;
 let areaLayer=null;const gapLayer=LL.layerGroup(),houseLayer=LL.layerGroup(),giLayer=LL.layerGroup();const labelLayer=LL.layerGroup().addTo(map),chLayer=LL.layerGroup().addTo(map),mtrLayer=LL.layerGroup(),lrLayer=LL.layerGroup(),semLayer=LL.layerGroup(),uniLayer=LL.layerGroup(),campLayer=LL.layerGroup(),seLayer=LL.layerGroup(),missLayer=LL.layerGroup(),futLayer=LL.layerGroup(),schLayer=LL.layerGroup(),ngoLayer=LL.layerGroup(),othLayer=LL.layerGroup();
-let unit='dcca',wm='ch_per10k',wm2='none',wsch='rb',hidden=new Set(),hlClass=null,sel=null;
+let unit='dcca',wm='ch_per10k',wm2='none',wsch='rb',hidden=new Set(),hlClass=null,sel=null,wlInfo=null;
 Object.values(DI).forEach(v=>{v.cen_change=Math.round(100*(v.cen[4]/v.cen[0]-1));v.pop25=v.ser['2025']*1000});
 const MEAS=[{k:'none',en:'None',zh:'不著色'},
  {k:'ch_per10k',en:'Churches per 10,000 people',zh:'每萬人教會數',f:2,dir:-1},
@@ -895,6 +898,10 @@ function drawAreas(){
     if(biv){const r1=ranker(vs.map(v=>v.a),3),r2=ranker(vs.map(v=>v.b),3);vs.forEach(v=>{const a=r1(v.a),b=r2(v.b);v.c=a<0||b<0?-1:a*3+b});}
     else{const r=ranker(vs.map(v=>v.a),8);vs.forEach(v=>{let c=r(v.a);if(c>=0&&((wsch==='rb'&&m1.dir>0)||(wsch==='mono'&&m1.dir<0)))c=7-c;v.c=c});
       classes=[...Array(8)].map((_,i)=>{const xs=vs.filter(v=>v.c===i).map(v=>v.a);return xs.length?[Math.min(...xs),Math.max(...xs),xs.length]:null});}}
+  wlInfo=null;if(m1&&m1.k!=='none'&&!biv){const fs=gj.features,a=fs.map(f=>V.get(f).a).filter(x=>x!=null&&isFinite(x)).sort((x,y)=>x-y);
+    const small=unit!=='d18'&&wm==='ch_per10k'?fs.filter(f=>!(f.properties.pop21>=1000)).length:0;
+    wlInfo={n:fs.length,med:a.length?(a[(a.length-1)>>1]+a[a.length>>1])/2:null,blank:fs.length-a.length,small,all:rows.length===CH.length,
+      zero:fs.filter(f=>{const x=V.get(f).a;return x!=null&&isFinite(x)&&!(unit==='d18'?cntD[f.properties.zh]:cntA[f.properties.code])}).length}}
   const rb=RB();
   areaLayer=LL.geoJSON(gj,{renderer:cvA,style:f=>{const v=V.get(f);let col=cv('--land'),op=1;
       if(baseOn())op=0;
@@ -924,7 +931,7 @@ function drawWLegend(biv,m1,rb){
 function areaPopup(f,ll){
   const p=f.properties,isD=unit==='d18',v=isD?DI[p.zh]:p,z=isD?p.zh:p.dc;if(!v)return;
   const cnt=isD?(cntD[p.zh]||0):(cntA[p.code]||0), pop=isD?v.pop25:v.pop21;
-  const h=`<div class="pop"><h4>${isD?dn(p.zh):`${esc(p.en)} ${esc(p.zh)} <span class="pill">${esc(p.code)}</span>`}</h4>${isD?'':`<div class="hint">${dn(p.dc)}</div>`}<dl>
+  const h=`<div class="pop"><h4>${isD?dn(p.zh):`${esc(p.en)} ${esc(p.zh)} <span class="pill">${esc(p.code)}</span>`}</h4>${isD?'':`<div class="hint">${dn(p.dc)}</div>`}${wlRef(f)}<dl>
    <dt>Churches shown 教會</dt><dd>${cnt} · ${pop?fmt(cnt/pop*1e4,2):'–'} per 10,000 每萬人</dd>
    <dt>Population 人口</dt><dd>${fmt(pop)} ${isD?'(mid-2025 2025 年年中)':'(2021)'}</dd>
    ${isD?`<dt>Change 2001–25 變化</dt><dd>${v.g01_25>0?'+':''}${v.g01_25}%</dd>`:''}
@@ -1486,6 +1493,25 @@ function drawMList(){const q=$('#mq').value.trim().toLowerCase();const ok=m=>(un
 $('#mq').oninput=drawMList;
 function openPicker(){$('#mq').value='';drawMList();openSheet(msh)}
 // ---------- new legend renderer ----------
+const wlLum=c=>{const m=String(c||'').match(/^#([0-9a-f]{6})$/i);const v=m?[0,2,4].map(i=>parseInt(m[1].substr(i,2),16)):(String(c||'').match(/\d+/g)||[]).slice(0,3).map(Number);return v.length===3?.2126*v[0]+.7152*v[1]+.0722*v[2]:null};
+/* first line of the legend: which way the colours run */
+function wlMean(m,cLo,cHi){const a=wlLum(cLo),z=wlLum(cHi);if(a==null||z==null||Math.abs(a-z)<8)return '';const hiDark=z<a;
+  if(isDark()&&wsch==='mono'){const up=!hiDark;return `<div class="wl-mean" id="wlmean">${m.k==='ch_per10k'||m.k==='ch_eb'?(up?'Brighter = more churches per 10,000 residents':'Brighter = fewer churches per 10,000 residents'):(up?'Brighter = higher on this measure':'Brighter = lower on this measure')}<br><span>${m.k==='ch_per10k'||m.k==='ch_eb'?(up?'顏色越亮，每萬名居民的教會越多':'顏色越亮，每萬名居民的教會越少'):(up?'顏色越亮，數值越高':'顏色越亮，數值越低')}</span></div>`}
+  const t=m.k==='ch_per10k'||m.k==='ch_eb'?(hiDark?['Darker = more churches per 10,000 residents','顏色越深，每萬名居民的教會越多']:['Darker = fewer churches per 10,000 residents','顏色越深，每萬名居民的教會越少']):(hiDark?['Darker = higher on this measure','顏色越深，數值越高']:['Darker = lower on this measure','顏色越深，數值越低']);
+  return `<div class="wl-mean" id="wlmean">${t[0]}<br><span>${t[1]}</span></div>`}
+/* the three states a reader cannot tell apart from colour alone */
+function wlStates(cLo){const i=wlInfo;if(!i)return '';const r=[];
+  if(wm==='ch_per10k'&&i.zero)r.push(`<li data-st="zero"><i style="background:${cLo}"></i><span>${i.all?'No recorded church':'No church matching the filters'}: <b>${i.zero}</b> area${i.zero===1?'':'s'}<br><span>${i.all?'零間已收錄教會':'沒有符合篩選的教會'}：${i.zero} 區</span></span></li>`);
+  if(i.small)r.push(`<li data-st="small"><i class="nc"></i><span>Under 1,000 people, not coloured: <b>${i.small}</b><br><span>人口太少，未有着色：${i.small} 區</span></span></li>`);
+  if(i.blank-i.small>0)r.push(`<li data-st="nodata"><i class="nc"></i><span>No data, not coloured: <b>${i.blank-i.small}</b><br><span>缺少資料，未有着色：${i.blank-i.small} 區</span></span></li>`);
+  return r.length?`<ul class="wl-st" id="wlst">${r.join('')}</ul>`:''}
+/* the year a measure refers to, for the area popup */
+function wlYear(m){if(m.k==='ch_per10k'||m.k==='ch_eb')return unit==='d18'?['churches now, population mid-2025','現有教會，2025 年年中人口']:['churches now, population 2021','現有教會，2021 年人口'];
+  if(m.k==='near500')return ['churches now','現有教會'];if(m.k==='out15')return ['churches now, population 2021','現有教會，2021 年人口'];
+  const y=(m.en.match(/(?:19|20)\d\d(?:[–-](?:19|20)?\d\d)?/)||[])[0];return y?[y,y]:m.k==='gapix'?null:['2021 census','2021 年人口普查']}
+function wlRef(f){const m=mdef(wm);if(!m||m.k==='none'||!wlInfo)return '';const v=areaVal(f,wm),d=m.f??1,y=wlYear(m),ok=v!=null&&isFinite(v);
+  const why=wm==='ch_per10k'&&unit!=='d18'&&!(f.properties.pop21>=1000)?'under 1,000 people, not coloured 人口太少，未有着色':'no data 缺少資料';
+  return `<div class="pref" id="pref"><div class="pref-m">${esc(m.en)} <span>${esc(m.zh)}</span></div><div class="pref-r"><span>This area 本區 <b>${ok?fmt(v,d):'–'}</b>${ok?'':` <small>${why}</small>`}</span><span>Hong Kong middle area 全港中位地區 <b>${wlInfo.med==null?'–':fmt(wlInfo.med,d)}</b></span>${y?`<span>Year 年份 <b>${y[0]===y[1]?y[0]:y[0]+' '+y[1]}</b></span>`:''}</div></div>`}
 drawWLegend=function(biv,m1,rb){
   const el=$('#wlegend');el.hidden=false;el.classList.remove('wshut');
   const lgs=$('#legend').classList.contains('shut');const chg=`<span class="wl-btns"><button class="wl-dots" type="button" id="wldots" aria-expanded="${!lgs}" title="What the church dots and layers mean 教會圓點及圖層代表甚麼"><span class="wl-dk">${lgs?'Dot key 圓點說明 ▾':'Dot key 圓點說明 ▴'}</span></button><button class="wl-chg" type="button" id="wlchg">Change 更換</button></span>`;
@@ -1495,7 +1521,7 @@ drawWLegend=function(biv,m1,rb){
   else if(classes){const f=m1.f??1;const cl=classes.map((c,i)=>c?{i,lo:c[0],hi:c[1],n:c[2]}:null).filter(Boolean).sort((a,b)=>a.lo-b.lo);
     const col=i=>wsch==='rb'?rb[i]:mono(i/7);const lo=cl.length?cl[0].lo:null,hi=cl.length?cl[cl.length-1].hi:null;
     const tip={ch_per10k:unit!=='d18'?'Areas under 1,000 people are left blank. 人口少於 1,000 的地區不著色。':'',ch_eb:'Small areas pulled towards the Hong Kong average. 小區向全港平均收窄。',out15:'Walking along streets, 1.2 km ≈ 15 minutes. 沿街道步行，1.2 公里約 15 分鐘。',gapix:'0–100, higher = bigger gap. Weights in the Areas tab. 0–100，越高缺口越大；權重見「地區」分頁。'}[wm]||'';
-    h=`<div class="wl-h"><div class="wl-t" title="${esc(tip)}">${m1.en}<br><span>${m1.zh}</span></div>${chg}</div><div class="wl-bar" role="group" aria-label="Colour groups, lowest to highest 顏色組別，由最低至最高">${cl.map(c=>`<button type="button" data-c="${c.i}" class="${hlClass!=null&&hlClass!==c.i?'dim':''}" style="background:${col(c.i)}" aria-label="${fmt(c.lo,f)} to ${fmt(c.hi,f)}, ${c.n} areas" title="${fmt(c.lo,f)} – ${fmt(c.hi,f)} · ${c.n} areas 區"></button>`).join('')}</div><div class="wl-ends"><span>Lowest 最低 <b>${fmt(lo,f)}</b></span><span>Highest 最高 <b>${fmt(hi,f)}</b></span></div>`}
+    h=`<div class="wl-h"><div class="wl-t" title="${esc(tip)}">${m1.en}<br><span>${m1.zh}</span></div>${chg}</div>${wlMean(m1,cl.length?col(cl[0].i):null,cl.length?col(cl[cl.length-1].i):null)}<div class="wl-bar" role="group" aria-label="Colour groups, lowest to highest 顏色組別，由最低至最高">${cl.map(c=>`<button type="button" data-c="${c.i}" class="${hlClass!=null&&hlClass!==c.i?'dim':''}" style="background:${col(c.i)}" aria-label="${fmt(c.lo,f)} to ${fmt(c.hi,f)}, ${c.n} areas" title="${fmt(c.lo,f)} – ${fmt(c.hi,f)} · ${c.n} areas 區"></button>`).join('')}</div><div class="wl-ends"><span>Lowest 最低 <b>${fmt(lo,f)}</b></span><span>Highest 最高 <b>${fmt(hi,f)}</b></span></div>${wlStates(cl.length?col(cl[0].i):null)}`}
   el.innerHTML=h;$('#wlchg').onclick=openPicker;wDots();
   $$('#wlegend [data-c]').forEach(b=>b.onclick=()=>{const c=+b.dataset.c;hlClass=hlClass===c?null:c;drawAreas()});
 };

@@ -1,5 +1,19 @@
 # Changelog
 
+## 10 December 2026 (the legend says what dark means; an area card gives the Hong Kong reference)
+
+- The area legend now opens with a line saying which way the colours run:
+  "Darker = fewer churches per 10,000 residents 顏色越深，每萬名居民的教會越少".
+  It is worked out from the colours drawn, so other measures say "higher" or
+  "lower", and the dark purple scheme in dark mode says "Brighter".
+- Under the colour bar, the legend counts the areas with no recorded church
+  (81 of 452 constituency areas today). It would also list areas left blank for
+  having under 1,000 people or no data; no area is in either group at present.
+- An area card now starts with this area's value for the measure on the map, the
+  middle area in Hong Kong, and the year the figure refers to.
+- `tests/page_check.js` checks all three; the no-church count is compared with
+  the data files.
+
 
 ## 10 December 2026 (Copy link copied the old address)
 

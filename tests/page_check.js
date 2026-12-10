@@ -160,6 +160,22 @@ const SCAN = () => {
     const cls = await page.evaluate(() => window.__cls);
     check(cls <= CLS_BUDGET, `layout shift ${cls.toFixed(3)} within ${CLS_BUDGET}`);
     await ctx.close();
+
+    console.log(`${name}: the legend and area card say what the colours mean`);
+    ({ctx, page, errs} = await open(browser, base, opt));
+    const txt = q => page.evaluate(q => { const e = document.querySelector(q); return e ? e.textContent : ''; }, q);
+    const setSel = async (id, v) => { await page.evaluate(([id, v]) => { const e = document.querySelector(id); e.value = v; e.dispatchEvent(new Event('change', {bubbles: true})); }, [id, v]); await page.waitForTimeout(400); };
+    check(/Darker = fewer churches per 10,000 residents/.test(await txt('#wlmean')) && /顏色越深，每萬名居民的教會越少/.test(await txt('#wlmean')), 'the legend opens with "Darker = fewer churches per 10,000 residents 顏色越深，每萬名居民的教會越少"');
+    const zero = await page.evaluate(async () => { const [d, g] = await Promise.all(['data.json', 'dcca.json'].map(f => fetch(f).then(r => r.json()))); const rows = Array.isArray(d) ? d : (d.churches || d.rows || d.ch || Object.values(d).find(Array.isArray)); const have = new Set(rows.map(r => r.ca)); return g.features.filter(f => !have.has(f.properties.code)).length; });
+    const zt = await txt('#wlst [data-st="zero"]');
+    check(zero > 0 && new RegExp('No recorded church: ' + zero + ' areas').test(zt) && /零間已收錄教會/.test(zt), `the legend counts areas with no recorded church, matching the data (${zero})`);
+    await setSel('#wm', 'pop21');
+    check(/Darker = higher on this measure/.test(await txt('#wlmean')) && !(await txt('#wlst [data-st="zero"]')), 'a measure drawn the other way says darker is higher, without the no-church row');
+    await setSel('#wm', 'ch_per10k');
+    const pref = await page.evaluate(() => { const M = window.__maps.find(m => m._container.id === 'lmap'); let L0 = null; M.eachLayer(l => { if (!L0 && l.feature && l.feature.properties && l.feature.properties.code && l.getBounds) L0 = l; }); L0.fire('click', {latlng: L0.getBounds().getCenter()}); return new Promise(r => setTimeout(() => { const e = document.getElementById('pref'); r(e ? e.textContent : ''); }, 700)); });
+    check(/This area 本區\s*[\d.]+/.test(pref) && /Hong Kong middle area 全港中位地區\s*[\d.]+/.test(pref) && /Year 年份\s*churches now, population 2021/.test(pref), 'an area card gives this area, the Hong Kong middle area and the year');
+    check(errs.length === 0, 'no JavaScript errors' + (errs.length ? ': ' + errs[0] : ''));
+    await ctx.close();
   }
   for (const [name, opt] of screens) {
     console.log(`${name}: dark mode`);
