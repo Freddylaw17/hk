@@ -1,5 +1,12 @@
 # Changelog
 
+## 10 December 2026 (dates that search engines and AI assistants read)
+
+- `data.json` now records when the data was last revised (9 December 2026, the
+  Address Lookup Service corrections) beside when it was collected (25 November
+  2026). Key facts shows both; the district pages and the map page's structured
+  data use the revision date as `dateModified`.
+
 ## 10 December 2026 (church card: what a visitor needs comes first)
 
 - A church card now opens with the name, then one block: address, district and

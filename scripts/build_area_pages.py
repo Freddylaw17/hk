@@ -77,6 +77,7 @@ def build():
     D, CH = J["districts"], J["churches"]
     FAM = fam_labels()
     asof = J["meta"].get("built", "")
+    rev = J["meta"].get("revised") or asof
     for zh, v in D.items():  # same formula as the map's district layer
         v["lst"] = sorted([c for c in CH if c.get("d") == zh], key=lambda c: (c.get("e") or c.get("n") or ""))
         v["cnt"] = len(v["lst"])
@@ -125,7 +126,7 @@ def build():
 <div class="tw"><table><tr><th>Church 教會</th><th>Denomination 宗派</th><th>Address 地址</th><th>MTR 港鐵</th></tr>{trs}</table></div>
 <p class="note">Figures as of {e(asof)}. Sources and method: <a href="https://github.com/Freddylaw17/hk">github.com/Freddylaw17/hk</a>.</p>"""
         ld = {"@context": "https://schema.org", "@graph": [
-            {"@type": "WebPage", "url": url, "name": title, "description": desc, "inLanguage": ["en", "zh-Hant-HK"], "dateModified": asof,
+            {"@type": "WebPage", "url": url, "name": title, "description": desc, "inLanguage": ["en", "zh-Hant-HK"], "dateModified": rev,
              "isPartOf": {"@type": "WebSite", "name": "Church Maps 教會地圖", "url": "https://churchmaps.org/"},
              "about": {"@type": "AdministrativeArea", "name": f"{en} District, Hong Kong", "alternateName": zh},
              "author": {"@type": "Person", "name": "Freddy Law", "url": "https://linktr.ee/freddylaw"}},
@@ -154,13 +155,13 @@ def build():
 <p><a class="btn" href="{BASE}">Open the map 打開地圖</a><a class="btn" href="{BASE}facts/" style="background:#fff;color:#3b2a8f;border:1px solid #3b2a8f">Key facts 數據重點</a></p>
 <p class="note">Figures as of {e(asof)}. Sources and method: <a href="https://github.com/Freddylaw17/hk">github.com/Freddylaw17/hk</a>.</p>"""
     ld = {"@context": "https://schema.org", "@type": "WebPage", "url": url, "name": title, "description": f"{fz} {fe}",
-          "inLanguage": ["en", "zh-Hant-HK"], "dateModified": asof, "isPartOf": {"@type": "WebSite", "name": "Church Maps 教會地圖", "url": "https://churchmaps.org/"}}
+          "inLanguage": ["en", "zh-Hant-HK"], "dateModified": rev, "isPartOf": {"@type": "WebSite", "name": "Church Maps 教會地圖", "url": "https://churchmaps.org/"}}
     out["district/index.html"] = page(title, f"{fz} {fe}", url, body, ld)
-    out["facts/index.html"] = facts(J, D, CH, order, FAM, asof)
+    out["facts/index.html"] = facts(J, D, CH, order, FAM, asof, rev)
     return out
 
 
-def facts(J, D, CH, order, FAM, asof):
+def facts(J, D, CH, order, FAM, asof, rev):
     """Key facts as bilingual question and answer pairs, every number computed from data.json."""
     from collections import Counter
     n = len(CH)
@@ -219,21 +220,35 @@ def facts(J, D, CH, order, FAM, asof):
     items = "".join(f"<h2>{e(q)}</h2><p>{e(a_)}</p>" for q, a_ in qa)
     body = f"""<nav class="crumbs"><a href="https://churchmaps.org/">Church Maps</a> › <a href="{BASE}">Hong Kong 香港</a> › Key facts 數據重點</nav>
 <h1>香港教會數據重點 · Hong Kong churches: key facts</h1>
-<p class="note">資料截至 {e(asof)}。本頁所有數字均由地圖的開放數據計算。Data as of {e(asof)}; every figure is computed from the map's open data.
+<p class="note">資料截至 {e(asof)}，最後修訂 {e(rev)}。本頁所有數字均由地圖的開放數據計算。Data as of {e(asof)}, last revised {e(rev)}; every figure is computed from the map's open data.
 Please cite 引用：Freddy Law, <i>Hong Kong 1500 Churches and Community Data</i>, churchmaps.org/hk.</p>
 {items}
 <p><a class="btn" href="{BASE}">Open the map 打開地圖</a><a class="btn" href="{BASE}district/" style="background:#fff;color:#3b2a8f;border:1px solid #3b2a8f">18 districts 十八區</a></p>"""
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebPage", "url": url, "name": title, "description": desc, "inLanguage": ["en", "zh-Hant-HK"],
-         "dateModified": asof, "isPartOf": {"@type": "WebSite", "name": "Church Maps 教會地圖", "url": "https://churchmaps.org/"},
+         "dateModified": rev, "isPartOf": {"@type": "WebSite", "name": "Church Maps 教會地圖", "url": "https://churchmaps.org/"},
          "author": {"@type": "Person", "name": "Freddy Law", "url": "https://linktr.ee/freddylaw"}},
         {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q,
                                              "acceptedAnswer": {"@type": "Answer", "text": a_}} for q, a_ in qa]}]}
     return page(title, desc, url, body, ld)
 
 
+def home_page(root, date):
+    """The map page itself, with the revision date written into its structured data."""
+    import os, re
+    t = open(os.path.join(str(root), "index.html"), encoding="utf-8").read()
+    m = re.search(r'<script type="application/ld\+json">(.*?)</script>', t, re.S)
+    ld = re.sub(r'"dateModified": "[^"]*", ', "", m.group(1))
+    ld = ld.replace('"isPartOf": {"@type": "WebSite"', '"dateModified": "%s", "isPartOf": {"@type": "WebSite"' % date, 1)
+    ld = ld.replace('"license": "', '"dateModified": "%s", "license": "' % date, 1)
+    assert ld.count('"dateModified"') == 2, "index.html structured data not as expected"
+    return t[:m.start(1)] + ld + t[m.end(1):]
+
+
 def main():
     pages = build()
+    _m = json.load(open(os.path.join(ROOT, "data.json"), encoding="utf-8"))["meta"]
+    pages["index.html"] = home_page(ROOT, _m.get("revised") or _m.get("built"))
     check = "--check" in sys.argv
     bad = []
     for rel, txt in pages.items():
