@@ -3,6 +3,7 @@
    - the page throws a JavaScript error;
    - the areas or church points on the map do not match the data;
    - the page jumps while loading (Cumulative Layout Shift above the budget);
+   - text cannot be read in dark mode (contrast under 3 to 1);
    - the main controls (tabs, search, church card, Compare, About, saved-view link) stop working.
    Requests to other sites are blocked, so the result does not depend on the network.
    Run:  node tests/page_check.js   (needs: npm i playwright && npx playwright install chromium) */
@@ -54,6 +55,43 @@ const onMap = page => page.evaluate(() => {
   M.eachLayer(l => { if (l instanceof L.CircleMarker) points++; else if (l instanceof L.Polygon && l.feature && l.options.fillColor) areas++; });
   return {areas, points};
 });
+
+/* Finds text that cannot be read against its background (contrast under 3 to 1). Runs inside the page. */
+const SCAN = () => {
+  const P = s => { const m = s.match(/rgba?\(([^)]+)\)/); if (!m) return null; const a = m[1].split(/[,\s\/]+/).filter(Boolean).map(Number); return [a[0], a[1], a[2], a.length > 3 ? a[3] : 1]; };
+  const L = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+  const over = (t, b) => [0, 1, 2].map(i => t[i] * t[3] + b[i] * (1 - t[3])).concat(1);
+  const bgOf = e => {
+    const st = []; let img = false;
+    for (let n = e; n; n = n.parentElement) { const cs = getComputedStyle(n); const c = P(cs.backgroundColor); if (cs.backgroundImage !== 'none') img = true; if (c && c[3] > 0) { st.push(c); if (c[3] === 1) break; } }
+    let b = [255, 255, 255, 1];
+    const root = P(getComputedStyle(document.documentElement).backgroundColor) || P(getComputedStyle(document.body).backgroundColor);
+    if (!st.length || st[st.length - 1][3] < 1) b = (root && root[3] > 0) ? over(root, b) : b;
+    for (let i = st.length - 1; i >= 0; i--) b = over(st[i], b);
+    return [b, img];
+  };
+  const out = {};
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) {
+    const t = n.textContent.trim(); if (t.length < 2) continue;
+    const e = n.parentElement; if (!e || e.closest('script,style,noscript,svg,option')) continue;
+    const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity < .2) continue;
+    const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
+    if (!e.offsetParent && cs.position !== 'fixed') continue;
+    let fg = P(cs.color); if (!fg) continue;
+    const [bg, img] = bgOf(e); if (img) continue;
+    fg = over(fg, bg); const l1 = L(fg), l2 = L(bg); const cr = (Math.max(l1, l2) + .05) / (Math.min(l1, l2) + .05);
+    const big = parseFloat(cs.fontSize) >= 24 || (parseFloat(cs.fontSize) >= 18.66 && +cs.fontWeight >= 700);
+    if (cr < 3 && !e.closest('.blabel, #uxcopy')) {
+      const path = [];
+      for (let x = e, i = 0; x && i < 4; x = x.parentElement, i++) path.push(x.tagName.toLowerCase() + (x.id ? '#' + x.id : '') + (typeof x.className === 'string' && x.className ? '.' + x.className.trim().split(/\s+/).slice(0, 2).join('.') : ''));
+      const k = path.slice(0, 3).join(' < ');
+      const prev = out[k];
+      if (!prev || cr < prev.cr) out[k] = {cr: +cr.toFixed(2), fg: cs.color, bg: 'rgb(' + bg.slice(0, 3).map(Math.round) + ')', t: t.slice(0, 40)};
+    }
+  }
+  return out;
+};
 
 (async () => {
   const sha = crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'vendor/leaflet-1.9.4.js'))).digest('base64');
@@ -118,6 +156,23 @@ const onMap = page => page.evaluate(() => {
     check(await page.evaluate(() => !document.getElementById('card').hidden && document.getElementById('q').value === 'baptist'), 'the link reopens the same search and church card');
     const cls = await page.evaluate(() => window.__cls);
     check(cls <= CLS_BUDGET, `layout shift ${cls.toFixed(3)} within ${CLS_BUDGET}`);
+    await ctx.close();
+  }
+  for (const [name, opt] of screens) {
+    console.log(`${name}: dark mode`);
+    const {ctx, page, errs} = await open(browser, base, {...opt, colorScheme: 'dark'});
+    const bad = {}, add = o => Object.assign(bad, o);
+    add(await page.evaluate(SCAN));
+    try {
+      await page.click('#dotsnow'); await page.waitForTimeout(500);
+      const n = await page.$$eval('#list > *', e => e.length);
+      for (const i of [0, 5, 20, 30, 36, 60]) { if (i < n) { await page.evaluate(i => document.querySelectorAll('#list > *')[i].click(), i); await page.waitForTimeout(250); add(await page.evaluate(SCAN)); } }
+      await page.click('#uxcmp'); await page.waitForTimeout(400); add(await page.evaluate(SCAN));
+      for (const v of ['research', 'method']) { await page.click(`.views button[data-v="${v}"]`); await page.waitForTimeout(400); add(await page.evaluate(SCAN)); }
+    } catch (e) { errs.push(String(e.message).split('\n')[0]); }
+    const list = Object.entries(bad).map(([k, v]) => `${v.t} (${v.cr} to 1, ${k.split(' < ')[0]})`);
+    check(errs.length === 0, 'no errors in dark mode' + (errs.length ? ': ' + errs[0] : ''));
+    check(list.length === 0, 'all text can be read in dark mode' + (list.length ? ': ' + list.slice(0, 4).join('; ') : ''));
     await ctx.close();
   }
   await browser.close(); server.close();

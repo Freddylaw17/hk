@@ -1,6 +1,16 @@
 # Changelog
 
 
+## 10 December 2026 (dark mode: attendance notes could not be read)
+
+- In dark mode the notes "Year not stated" and "Old figure, over 5 years" on a
+  church card showed pale text on a pale box (contrast 1.02 and 1.05 to 1). The
+  dark theme's text colour was overriding the note's own. Fixed.
+- `tests/page_check.js` now opens the page in dark mode on a phone and a desktop
+  screen, goes through church cards, Compare, Findings and Method, and fails if
+  any text has contrast under 3 to 1 against its background. It does not check
+  text drawn on the map itself or over pictures.
+
 ## 10 December 2026 (phone: Compare, Findings and Method did nothing)
 
 - On a phone, tapping Compare, Findings or Method changed the highlighted button
