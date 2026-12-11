@@ -197,6 +197,14 @@ const SCAN = () => {
     await page.evaluate(() => document.getElementById('wlfilt').click()); await page.waitForTimeout(400);
     await setSel('#wm', 'pop21');
     check(/Colours are not affected by your filters/.test(await txt('#wlscope')), 'a census measure says colours are not affected by filters');
+    console.log(`${name}: "Export image" makes a picture that reads on its own`);
+    await setSel('#wm', 'ch_per10k');
+    const ex = await page.evaluate(async () => { const r = await window.HKexport(); const cx = r.canvas.getContext('2d'), d = cx.getImageData(0, 104, 1600, 704).data, seen = new Set(); for (let i = 0; i < d.length; i += 4 * 97) seen.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]);
+      return {w: r.canvas.width, h: r.canvas.height, text: r.text, colours: seen.size, hash: location.hash, size: r.blob.size, btn: !!document.getElementById('hkexp')}; });
+    check(ex.btn && ex.w === 1600 && ex.h === 900 && ex.size > 20000 && ex.colours > 8, `the button is there and the picture is 1600 x 900 with a drawn map (${ex.colours} colours sampled)`);
+    check(/顯示 \d+ 間教會 Showing \d+ churches：.*宣道會/.test(ex.text) && /底色 Colour：每萬人教會數.*計算全部 1,555 間/.test(ex.text), 'its title names the filter and says the colours count all 1,555 churches');
+    check(/顏色越深，每萬名居民的教會越少/.test(ex.text) && /資料截至 Data as of \d{4}-\d\d-\d\d/.test(ex.text) && /ODbL/.test(ex.text), 'it carries the legend meaning, the data date and the licence');
+    check(ex.text.includes(base + '/' + ex.hash) && /^#v-/.test(ex.hash), 'it carries the link back to this view');
     check(errs.length === 0, 'no JavaScript errors' + (errs.length ? ': ' + errs[0] : ''));
     await ctx.close();
   }

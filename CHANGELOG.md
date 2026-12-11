@@ -1,5 +1,22 @@
 # Changelog
 
+## 11 December 2026 ("Export image 匯出圖片": a map you can take into a meeting)
+
+- A new button beside "Copy link" saves the current map as one 1600 x 900
+  picture that can be read on its own. Its title line gives the area, which
+  churches are shown and what the colours count, for example "香港 Hong Kong |
+  顯示 158 間教會 Showing 158 churches：宣道會 | 底色 Colour：每萬人教會數（計算全部
+  1,555 間）".
+- The picture also carries the legend with its "darker means" line, the count of
+  areas with no recorded church, the data and revision dates, the licence, the
+  export date and the link back to the view.
+- It is always drawn in the light theme. It does not work in the 3D view; the
+  button says so.
+- No QR code yet: nothing in the build environment could check that a generated
+  code scans correctly, so the full link is printed instead.
+- `mapexport.js` draws the picture. `tests/page_check.js` checks its size,
+  title, legend line, date, licence and link.
+
 ## 11 December 2026 (filters no longer silently recolour the map)
 
 - Before: with "Churches per 10,000 people" on the map, any filter or search
