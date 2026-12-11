@@ -2,6 +2,8 @@
 
 ## 11 December 2026 ("Export image 匯出圖片": a map you can take into a meeting)
 
+- Google tag (GTM-W2WCWZ67) added to the map and every area page, so visits can be counted in Google Analytics. New `track.js` records four actions without identifying anyone: a search, a church card opened, a map image exported, a link copied.
+
 - A new button beside "Copy link" saves the current map as one 1600 x 900
   picture that can be read on its own. Its title line gives the area, which
   churches are shown and what the colours count, for example "香港 Hong Kong |
