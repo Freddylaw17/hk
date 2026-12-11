@@ -485,6 +485,7 @@ a.btn{display:inline-block;text-decoration:none}.pop a.btn,.leaflet-popup-conten
 .wl-bar button.dim{opacity:.2;position:static;inset:auto;background-blend-mode:normal}
 .wl-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
 .wl-ends b{color:var(--ink)}
+.wl-scope{margin-top:8px;padding:7px 9px;border-radius:8px;border:1px dashed var(--line);font-size:12px;line-height:1.35;color:var(--ink)}.wl-scope.on{border-style:solid;border-color:var(--accent)}.wl-scope span{color:var(--muted)}.wl-scope button{display:block;margin-top:6px;min-height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 12px var(--f-body);cursor:pointer}
 .wl-mean{font-size:13px;line-height:1.3;color:var(--ink);font-weight:600;margin:2px 0 6px}.wl-mean span{font-weight:500}
 .wl-st{list-style:none;margin:6px 0 0;padding:0;font-size:12px;line-height:1.3;color:var(--muted)}.wl-st li{display:flex;gap:6px;align-items:flex-start;margin-top:4px}.wl-st i{flex:none;width:14px;height:14px;border-radius:3px;margin-top:1px;border:1px solid var(--line)}.wl-st i.nc{background:var(--land)}.wl-st b{color:var(--ink)}
 .pref{margin:6px 0 8px;padding:8px 10px;border-radius:8px;background:var(--panel2,rgba(127,127,127,.12));font-size:13px;line-height:1.35}.pref-m{font-weight:600}.pref-m span{font-weight:500}.pref-r{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:3px;color:var(--muted)}.pref-r b{color:var(--ink)}
@@ -886,13 +887,15 @@ function measureMenus(){const ok=m=>(unit==='d18'||!m.d)&&(unit!=='dcca'||!m.t);
   $('#wm2').innerHTML=`<option value="none">None: one measure only 不比較</option><optgroup label="Constituency areas and districts 選區及地區">`+MEAS.filter(m=>m.k!=='none'&&!m.d).map(m=>`<option value="${m.k}">${m.en} ${m.zh}</option>`).join('')+`</optgroup><optgroup label="18 districts only 只限十八區">`+MEAS.filter(m=>m.d).map(m=>`<option value="${m.k}">${m.en} ${m.zh}</option>`).join('')+'</optgroup>';
   if(!MEAS.find(m=>m.k===wm&&ok(m)))wm='none';if(!MEAS.find(m=>m.k===wm2&&ok(m)))wm2='none';const md=mdef(wm);$('#wm').value=wm;$('#wmd').value=md&&md.d?wm:'none';$('#wm').classList.toggle('on',wm!=='none');$('#wmd').classList.toggle('on',!!(md&&md.d));$('#wm2').value=wm2;}
 function needD18(k){const m=mdef(k);if(m&&m.t&&unit==='dcca'){unit='tpu';$('#unit').value='tpu';toast('Showing 211 census areas: projections are published for these, not constituencies. 已轉為小規劃統計區組：推算數字只按此單位公布。')}if(m&&m.d&&unit!=='d18'){unit='d18';$('#unit').value='d18';toast('Showing 18 districts: this measure has no constituency figures. 已轉為十八區：此指標沒有選區數字。')}}
-let cntD={},cntA={},classes=null;
+let cntD={},cntA={},colD={},colA={},wlFilt=false,classes=null;
 function areaVal(f,k){const p=f.properties;
-  if(k==='ch_per10k'){if(unit==='d18'){const v=DI[p.zh];return v?(cntD[p.zh]||0)/v.pop25*1e4:null}return p.pop21>=1000?(cntA[p.code]||0)/p.pop21*1e4:null}
+  if(k==='ch_per10k'){if(unit==='d18'){const v=DI[p.zh];return v?(colD[p.zh]||0)/v.pop25*1e4:null}return p.pop21>=1000?(colA[p.code]||0)/p.pop21*1e4:null}
   if(unit==='d18'){const v=DI[p.zh];return v?v[k]:null}return p[k]}
 function drawAreas(){
   if(areaLayer)map.removeLayer(areaLayer);labelLayer.clearLayers();
   cntD={};cntA={};rows.forEach(r=>{if(r.d)cntD[r.d]=(cntD[r.d]||0)+1;const ak=unit==='tpu'?r.tp:r.ca;if(ak)cntA[ak]=(cntA[ak]||0)+1});
+  /* area colours count every church unless the reader asks for the filtered ones */
+  if(wlFilt&&rows.length<CH.length){colD=cntD;colA=cntA}else{colD={};colA={};CH.forEach(r=>{if(r.d)colD[r.d]=(colD[r.d]||0)+1;const ak=unit==='tpu'?r.tp:r.ca;if(ak)colA[ak]=(colA[ak]||0)+1})}
   const gj=unit==='d18'?G18:unit==='tpu'?GTP:GCA, m1=mdef(wm), biv=wm2!=='none'&&wm!=='none'&&wm2!==wm;
   const V=new Map();gj.features.forEach(f=>V.set(f,{a:areaVal(f,wm),b:biv?areaVal(f,wm2):null,c:-1}));
   const ranker=(arr,n)=>{const s=arr.filter(x=>x!=null&&isFinite(x)).sort((a,b)=>a-b);return v=>{if(v==null||!isFinite(v)||!s.length)return -1;let i=0;while(i<s.length&&s[i]<v)i++;return Math.min(n-1,Math.floor(i/s.length*n))}};
@@ -903,8 +906,8 @@ function drawAreas(){
       classes=[...Array(8)].map((_,i)=>{const xs=vs.filter(v=>v.c===i).map(v=>v.a);return xs.length?[Math.min(...xs),Math.max(...xs),xs.length]:null});}}
   wlInfo=null;if(m1&&m1.k!=='none'&&!biv){const fs=gj.features,a=fs.map(f=>V.get(f).a).filter(x=>x!=null&&isFinite(x)).sort((x,y)=>x-y);
     const small=unit!=='d18'&&wm==='ch_per10k'?fs.filter(f=>!(f.properties.pop21>=1000)).length:0;
-    wlInfo={n:fs.length,med:a.length?(a[(a.length-1)>>1]+a[a.length>>1])/2:null,blank:fs.length-a.length,small,all:rows.length===CH.length,
-      zero:fs.filter(f=>{const x=V.get(f).a;return x!=null&&isFinite(x)&&!(unit==='d18'?cntD[f.properties.zh]:cntA[f.properties.code])}).length}}
+    const filt=rows.length<CH.length;wlInfo={n:fs.length,med:a.length?(a[(a.length-1)>>1]+a[a.length>>1])/2:null,blank:fs.length-a.length,small,filt,nrows:rows.length,all:!(filt&&wlFilt),
+      zero:fs.filter(f=>{const x=V.get(f).a;return x!=null&&isFinite(x)&&!(unit==='d18'?colD[f.properties.zh]:colA[f.properties.code])}).length}}
   const rb=RB();
   areaLayer=LL.geoJSON(gj,{renderer:cvA,style:f=>{const v=V.get(f);let col=cv('--land'),op=1;
       if(baseOn())op=0;
@@ -1515,13 +1518,20 @@ function wlStates(cLo){const i=wlInfo;if(!i)return '';const r=[];
   if(i.small)r.push(`<li data-st="small"><i class="nc"></i><span>Under 1,000 people, not coloured: <b>${i.small}</b><br><span>人口太少，未有着色：${i.small} 區</span></span></li>`);
   if(i.blank-i.small>0)r.push(`<li data-st="nodata"><i class="nc"></i><span>No data, not coloured: <b>${i.blank-i.small}</b><br><span>缺少資料，未有着色：${i.blank-i.small} 區</span></span></li>`);
   return r.length?`<ul class="wl-st" id="wlst">${r.join('')}</ul>`:''}
+/* what the colours count while a filter or search is on */
+function wlScopeText(){const i=wlInfo;if(!i||!i.filt)return null;const n=fmt(i.nrows),N=fmt(CH.length);
+  if(wm!=='ch_per10k')return {en:'Colours are not affected by your filters.',zh:'顏色不受篩選影響。'};
+  return i.all?{en:`Colours count all ${N} churches. Your filters change the list and the dots only.`,zh:`顏色計算全部 ${N} 間教會；篩選只影響名單及圓點。`,btn:`Count only the ${n} matching 只計符合篩選的 ${n} 間`}
+    :{en:`Colours count only the ${n} churches matching your filters.`,zh:`顏色只計符合篩選的 ${n} 間教會。`,btn:`Count all ${N} churches 計算全部 ${N} 間`,on:1}}
+const wlName=m=>m.k==='ch_per10k'&&wlInfo&&wlInfo.filt&&!wlInfo.all?['Matching churches per 10,000 people','符合篩選的教會（每萬人）']:[m.en,m.zh];
+function wlScope(){const t=wlScopeText();if(!t)return '';return `<div class="wl-scope${t.on?' on':''}" id="wlscope">${t.en}<br><span>${t.zh}</span>${t.btn?`<button type="button" id="wlfilt" aria-pressed="${!!t.on}">${t.btn}</button>`:''}</div>`}
 /* the year a measure refers to, for the area popup */
 function wlYear(m){if(m.k==='ch_per10k'||m.k==='ch_eb')return unit==='d18'?['churches now, population mid-2025','現有教會，2025 年年中人口']:['churches now, population 2021','現有教會，2021 年人口'];
   if(m.k==='near500')return ['churches now','現有教會'];if(m.k==='out15')return ['churches now, population 2021','現有教會，2021 年人口'];
   const y=(m.en.match(/(?:19|20)\d\d(?:[–-](?:19|20)?\d\d)?/)||[])[0];return y?[y,y]:m.k==='gapix'?null:['2021 census','2021 年人口普查']}
 function wlRef(f){const m=mdef(wm);if(!m||m.k==='none'||!wlInfo)return '';const v=areaVal(f,wm),d=m.f??1,y=wlYear(m),ok=v!=null&&isFinite(v);
   const why=wm==='ch_per10k'&&unit!=='d18'&&!(f.properties.pop21>=1000)?'under 1,000 people, not coloured 人口太少，未有着色':'no data 缺少資料';
-  return `<div class="pref" id="pref"><div class="pref-m">${esc(m.en)} <span>${esc(m.zh)}</span></div><div class="pref-r"><span>This area 本區 <b>${ok?fmt(v,d):'–'}</b>${ok?'':` <small>${why}</small>`}</span><span>Hong Kong middle area 全港中位地區 <b>${wlInfo.med==null?'–':fmt(wlInfo.med,d)}</b></span>${y?`<span>Year 年份 <b>${y[0]===y[1]?y[0]:y[0]+' '+y[1]}</b></span>`:''}</div></div>`}
+  return `<div class="pref" id="pref"><div class="pref-m">${esc(wlName(m)[0])} <span>${esc(wlName(m)[1])}</span></div><div class="pref-r"><span>This area 本區 <b>${ok?fmt(v,d):'–'}</b>${ok?'':` <small>${why}</small>`}</span><span>Hong Kong middle area 全港中位地區 <b>${wlInfo.med==null?'–':fmt(wlInfo.med,d)}</b></span>${y?`<span>Year 年份 <b>${y[0]===y[1]?y[0]:y[0]+' '+y[1]}</b></span>`:''}</div></div>`}
 drawWLegend=function(biv,m1,rb){
   const el=$('#wlegend');el.hidden=false;el.classList.remove('wshut');
   const lgs=$('#legend').classList.contains('shut');const chg=`<span class="wl-btns"><button class="wl-dots" type="button" id="wldots" aria-expanded="${!lgs}" title="What the church dots and layers mean 教會圓點及圖層代表甚麼"><span class="wl-dk">${lgs?'Dot key 圓點說明 ▾':'Dot key 圓點說明 ▴'}</span></button><button class="wl-chg" type="button" id="wlchg">Change 更換</button></span>`;
@@ -1531,8 +1541,8 @@ drawWLegend=function(biv,m1,rb){
   else if(classes){const f=m1.f??1;const cl=classes.map((c,i)=>c?{i,lo:c[0],hi:c[1],n:c[2]}:null).filter(Boolean).sort((a,b)=>a.lo-b.lo);
     const col=i=>wsch==='rb'?rb[i]:mono(i/7);const lo=cl.length?cl[0].lo:null,hi=cl.length?cl[cl.length-1].hi:null;
     const tip={ch_per10k:unit!=='d18'?'Areas under 1,000 people are left blank. 人口少於 1,000 的地區不著色。':'',ch_eb:'Small areas pulled towards the Hong Kong average. 小區向全港平均收窄。',out15:'Walking along streets, 1.2 km ≈ 15 minutes. 沿街道步行，1.2 公里約 15 分鐘。',gapix:'0–100, higher = bigger gap. Weights in the Areas tab. 0–100，越高缺口越大；權重見「地區」分頁。'}[wm]||'';
-    h=`<div class="wl-h"><div class="wl-t" title="${esc(tip)}">${m1.en}<br><span>${m1.zh}</span></div>${chg}</div>${wlMean(m1,cl.length?col(cl[0].i):null,cl.length?col(cl[cl.length-1].i):null)}<div class="wl-bar" role="group" aria-label="Colour groups, lowest to highest 顏色組別，由最低至最高">${cl.map(c=>`<button type="button" data-c="${c.i}" class="${hlClass!=null&&hlClass!==c.i?'dim':''}" style="background:${col(c.i)}" aria-label="${fmt(c.lo,f)} to ${fmt(c.hi,f)}, ${c.n} areas" title="${fmt(c.lo,f)} – ${fmt(c.hi,f)} · ${c.n} areas 區"></button>`).join('')}</div><div class="wl-ends"><span>Lowest 最低 <b>${fmt(lo,f)}</b></span><span>Highest 最高 <b>${fmt(hi,f)}</b></span></div>${wlStates(cl.length?col(cl[0].i):null)}`}
-  el.innerHTML=h;$('#wlchg').onclick=openPicker;wDots();
+    h=`<div class="wl-h"><div class="wl-t" title="${esc(tip)}">${wlName(m1)[0]}<br><span>${wlName(m1)[1]}</span></div>${chg}</div>${wlMean(m1,cl.length?col(cl[0].i):null,cl.length?col(cl[cl.length-1].i):null)}<div class="wl-bar" role="group" aria-label="Colour groups, lowest to highest 顏色組別，由最低至最高">${cl.map(c=>`<button type="button" data-c="${c.i}" class="${hlClass!=null&&hlClass!==c.i?'dim':''}" style="background:${col(c.i)}" aria-label="${fmt(c.lo,f)} to ${fmt(c.hi,f)}, ${c.n} areas" title="${fmt(c.lo,f)} – ${fmt(c.hi,f)} · ${c.n} areas 區"></button>`).join('')}</div><div class="wl-ends"><span>Lowest 最低 <b>${fmt(lo,f)}</b></span><span>Highest 最高 <b>${fmt(hi,f)}</b></span></div>${wlStates(cl.length?col(cl[0].i):null)}${wlScope()}`}
+  el.innerHTML=h;$('#wlchg').onclick=openPicker;wDots();{const b=$('#wlfilt');if(b)b.onclick=()=>{wlFilt=!wlFilt;hlClass=null;drawAreas()}}
   $$('#wlegend [data-c]').forEach(b=>b.onclick=()=>{const c=+b.dataset.c;hlClass=hlClass===c?null:c;drawAreas()});
 };
 function wDots(){const b=$('#wldots');if(b)b.onclick=()=>{const l=$('#legend');l.classList.toggle('shut');drawLegend();const op=!l.classList.contains('shut');b.setAttribute('aria-expanded',op);const t=b.querySelector('.wl-dk');if(t)t.textContent=op?'Dot key 圓點說明 ▴':'Dot key 圓點說明 ▾'}}

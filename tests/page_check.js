@@ -185,6 +185,18 @@ const SCAN = () => {
     await setSel('#wm', 'ch_per10k');
     const pref = await page.evaluate(() => { const M = window.__maps.find(m => m._container.id === 'lmap'); let L0 = null; M.eachLayer(l => { if (!L0 && l.feature && l.feature.properties && l.feature.properties.code && l.getBounds) L0 = l; }); L0.fire('click', {latlng: L0.getBounds().getCenter()}); return new Promise(r => setTimeout(() => { const e = document.getElementById('pref'); r(e ? e.textContent : ''); }, 700)); });
     check(/This area 本區\s*[\d.]+/.test(pref) && /Hong Kong middle area 全港中位地區\s*[\d.]+/.test(pref) && /Year 年份\s*churches now, population 2021/.test(pref), 'an area card gives this area, the Hong Kong middle area and the year');
+    console.log(`${name}: with a filter on, the legend says what the colours count`);
+    const ends0 = await txt('#wlegend .wl-ends');
+    check(!(await txt('#wlscope')), 'no such line when no filter is on');
+    await page.fill('#q', '宣道會'); await page.keyboard.press('Enter'); await page.waitForTimeout(900);
+    const s1 = await txt('#wlscope');
+    check(/Colours count all 1,555 churches/.test(s1) && /顏色計算全部 1,555 間教會/.test(s1) && (await txt('#wlegend .wl-ends')) === ends0, 'after a search the colours still count all 1,555 churches, and the legend says so');
+    await page.evaluate(() => document.getElementById('wlfilt').click()); await page.waitForTimeout(500);
+    const s2 = await txt('#wlscope'), t2 = await txt('#wlegend .wl-t');
+    check(/Colours count only the \d+ churches matching/.test(s2) && /Matching churches per 10,000/.test(t2) && /符合篩選的教會/.test(t2) && (await txt('#wlegend .wl-ends')) !== ends0, 'the switch recounts with matching churches only, and the legend title changes to say so');
+    await page.evaluate(() => document.getElementById('wlfilt').click()); await page.waitForTimeout(400);
+    await setSel('#wm', 'pop21');
+    check(/Colours are not affected by your filters/.test(await txt('#wlscope')), 'a census measure says colours are not affected by filters');
     check(errs.length === 0, 'no JavaScript errors' + (errs.length ? ': ' + errs[0] : ''));
     await ctx.close();
   }

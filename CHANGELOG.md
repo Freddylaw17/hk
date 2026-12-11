@@ -1,5 +1,18 @@
 # Changelog
 
+## 11 December 2026 (filters no longer silently recolour the map)
+
+- Before: with "Churches per 10,000 people" on the map, any filter or search
+  recounted the colours using only the matching churches, while the legend title
+  stayed the same. Choosing one denomination turned the map into that
+  denomination's map without saying so. Other measures ignored filters.
+- Now the colours always count all 1,555 churches unless the reader asks
+  otherwise. With a filter on, the legend says so and offers a switch, "Count
+  only the N matching 只計符合篩選的 N 間". When it is on, the legend title becomes
+  "Matching churches per 10,000 people 符合篩選的教會（每萬人）".
+- Other measures say "Colours are not affected by your filters".
+- `tests/page_check.js` checks each of these.
+
 ## 10 December 2026 (search results: descriptions)
 
 - Descriptions for search results are shorter. District pages give one Chinese
