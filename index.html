@@ -141,7 +141,8 @@
 <p>免費開放的香港教會地圖：1,555 間教會，覆蓋 18 區及 452 個選區。每間教會列出宗派、地址、語言、聚會時間、出席人數（如有公開）及步行範圍；地區可按每萬人教會數、人口普查、人口推算、港鐵及新屋苑規劃著色。</p>
 <p>A free, open map of 1,555 churches in Hong Kong across 18 districts and 452 areas, with denomination, address, language, services and attendance where published. Areas can be coloured by churches per 10,000 people, census data, population projections, MTR and planned housing.</p>
 <p>供教會、宣教機構及研究者規劃之用。For churches, mission agencies and researchers to plan with. 互動地圖需要 JavaScript。The interactive map needs JavaScript.</p>
-<p>下載數據 Download the data (ODbL): <a href="exports/churches.csv">教會 churches (CSV)</a> · <a href="exports/churches.geojson">教會 churches (GeoJSON)</a> · <a href="exports/units.csv">地區數據 area indicators (CSV)</a> · <a href="https://github.com/Freddylaw17/hk">原始碼及方法 source code and method on GitHub</a>.</p>
+<p><a href="https://churchmaps.org/research/#hk" target="_blank" rel="noopener">Cite, download and check versions · 引用、下載及版本</a></p>
+<p>下載數據 Download the data (ODbL): <a href="exports/churches.csv">教會 churches (CSV)</a> · <a href="exports/churches.geojson">教會 churches (GeoJSON)</a> · <a href="exports/units.csv">社福服務單位 social service units (CSV)</a> · <a href="https://github.com/Freddylaw17/hk">原始碼及方法 source code and method on GitHub</a>.</p>
 <p><a href="https://churchmaps.org/hk/district/">Churches in each of the 18 districts 十八區教會數目</a> · <a href="https://churchmaps.org/hk/facts/">Key facts 數據重點</a></p>
 <p><a href="https://churchmaps.org/london/">London church map 倫敦教會地圖</a> · <a href="https://churchmaps.org/">Church Maps 教會地圖</a>. Made by <a href="https://linktr.ee/freddylaw">Freddy Law</a>.</p></div></noscript>
 
@@ -673,6 +674,7 @@ a.btn{display:inline-block;text-decoration:none}.pop a.btn,.leaflet-popup-conten
         <div class="hint">Tap an area for its figures, then "Show this district". 點按地區看數據，再按「只看此區」。</div>
       </div></details>
       <details class="filters intro" id="intro"><summary><span>About this map 關於本地圖</span></summary><div class="fbody">
+        <p><a href="https://churchmaps.org/research/#hk" target="_blank" rel="noopener">Cite, download and check versions · 引用、下載及版本</a></p>
         <p>Every church congregation we could find in Hong Kong. One church = one congregation. Sources: the HKCRM church directory, the Catholic diocese, Wikipedia, church websites and OpenStreetMap, checked on 25 Nov 2026.</p>
         <p>全港我們能找到的每一個堂會。一間教會＝一個堂會。來源：香港教會更新運動教會名錄、天主教教區、維基百科、教會網站及 OpenStreetMap，2026 年 11 月 25 日核對。</p>
         <div class="tiles" id="tiles"></div>
@@ -1257,6 +1259,7 @@ function renderResearch(){const m=M,a=m.access,ir=m.ird,S=(h,en,zh)=>`<h3>${h}</
   const top=EXT.sites.slice(0,20).map(s=>`<tr><td class="n">${s.rank}</td><td>${esc(s.en)}<br>${esc(s.zh)}</td><td>${dn(s.d)}</td><td class="n">${fmt(s.flats)}</td><td>${esc(s.year)}</td><td class="n">${s.near_m==null?'&gt; 2,500':fmt(s.near_m)}</td><td class="n">${s.ch15}</td></tr>`).join('');
   const sens=Object.entries(m.walk_sens).map(([k,v])=>`${fmt(+k)} m: ${v}%`).join(' · ');
   $('#researchpage').innerHTML=`<h2>Research findings 研究結果</h2>
+  <p><a href="https://churchmaps.org/research/#hk" target="_blank" rel="noopener">Cite, download and check versions · 引用、下載及版本</a></p>
   <p class="lead">Four checks that experts would ask for: is the list right, how far do people walk to a church, where are the real gaps, and where will new homes need churches. Every number below can be recomputed from the downloads and scripts in the project folder. Built 25 Nov 2026.</p><p class="lead">專家會要求的四項檢驗：名單是否準確、居民步行到教會要多遠、真正的空白區在哪裏、新屋邨將在哪裏需要教會。以下每個數字都可用項目資料夾內的數據及程式重新計算。2026 年 11 月 25 日整理。</p>
   <h2 style="margin-top:26px">1. Is the list right? 名單是否準確？</h2>
   <div class="stats">${stat(fmt(ir.n),'churches are on the Inland Revenue Department’s tax-exempt charity list (section 88) under their own name, or as a named branch.','間教會以本名或分堂名稱列於稅務局第 88 條免稅慈善機構名單。')}${stat(fmt(ir.p),'more belong to a denomination or parent body that is on the list (all Catholic parishes come under the Diocese).','間所屬宗派或總會已列入名單（天主教堂區全屬教區）。')}${stat(fmt(ir.x),'could not be found either way. Many are small independent churches; this does not mean they have closed.','間兩者皆未找到，多為小型獨立教會；不代表已停止聚會。')}${stat(fmt(m.s88_only),'church-like names on the tax-exempt list are not on this map. Some are legal names of churches we have; others may be missing churches. Listed for review.','個免稅名單上的教會名稱不在本地圖上：部分是已有教會的法定名稱，部分可能是遺漏的教會，已列出待核。')}</div>
@@ -1287,6 +1290,7 @@ function renderMethod(){const m=M,gc=m.geo_check,cnt=k=>CH.filter(r=>r.ws===k).l
   const crm=1482,lo=Math.min(m.chapman_wiki[0],m.chapman_osm_adj[0]),hi=Math.max(m.chapman_wiki[0],m.chapman_osm_adj[0]),pl=Math.round(100*(1-crm/lo)),ph=Math.round(100*(1-crm/hi)),mis=CH.filter(r=>r.g==='district_mismatch').length;
   const S=(h,en,zh)=>`<h3>${h}</h3><p>${en}</p><p class="zh">${zh}</p>`;
   $('#methodpage').innerHTML=`<h2>Method and sources 方法與來源</h2>
+  <p><a href="https://churchmaps.org/research/#hk" target="_blank" rel="noopener">Cite, download and check versions · 引用、下載及版本</a></p>
   <p class="lead">Every figure is marked <span class="tm">measured</span> (taken from a source) or <span class="ti">inferred</span> (worked out by us). Built 25 Nov 2026.</p><p class="lead">每個數字都註明是<span class="tm">實測</span>（直接取自來源）還是<span class="ti">推斷</span>（由我們計算或估計）。資料於 2026 年 11 月 25 日整理。</p>
   <div class="stats">${stat(fmt(CH.length),`churches: ${P} Protestant, ${C} Catholic parishes, ${O} Orthodox; ${mp} on the map.`,`間教會：基督新教 ${P}、天主教堂區 ${C}、東正教 ${O}；${mp} 間有地圖位置。`)}${stat(`${fmt(lo)}–${fmt(hi)}`,`estimated Protestant congregations in Hong Kong. The directory lists ${fmt(crm)}, so about ${pl}–${ph}% are missing.`,`估計全港基督新教堂會總數。名錄列出 ${fmt(crm)} 間，約 ${pl}–${ph}% 未被收錄。`)}${stat(gc.median+' m',`median gap between our point and an independent OpenStreetMap point, ${gc.n} churches matched by name only.`,`以名稱獨立配對 ${gc.n} 間教會，本地圖與 OpenStreetMap 位置距離的中位數。`)}${stat(fmt(cnt('active')),'churches whose website showed 2025 or 2026 content on 25 Nov 2026.','間教會的網站在 2026-11-25 有 2025 或 2026 年內容。')}</div>
   ${S('What counts as one church 甚麼算一間教會','One church = one congregation. A congregation meeting in several places counts once; meeting points, fellowships and outreach centres are not counted separately. Each Catholic parish counts once. As on the London maps, non-Trinitarian groups are left out: 8 True Jesus Church congregations in the directory are listed at the end. Seventh-day Adventists are included.','一間教會＝一個堂會。在多個地點聚會的堂會只算一間；聚會點、團契、福音中心不另計。天主教每個堂區算一間。與倫敦地圖一樣，不收錄非三一論團體：名錄中 8 間真耶穌教會列於本頁最後。基督復臨安息日會有收錄。')}
