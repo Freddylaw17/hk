@@ -9,6 +9,18 @@ social-service and transport data for the 18 districts.
 
 **Live map 網上地圖:** https://churchmaps.org/hk/
 
+## Research and citations
+
+[Copy a citation, download the area table or report a correction](https://churchmaps.org/research/#hk).
+For a live map, include the access date and the settings you used. For an area
+table, cite the matching revision and edition. Check the rights on each file before archiving. Exclude the base-map images and terrain tiles from the district-count archive.
+
+分區表與整個資料庫的引用範圍不同。分區表不包括底圖、地形圖塊或堂會聯絡資料。
+
+The map and an aggregate-only deposit are separate research outputs.
+Do not use a whole-repository release to publish an area table.
+See the [archive checklist](https://github.com/Freddylaw17/freddylaw17.github.io/tree/main/research).
+
 ## What is here 內容
 
 | Path | Contents |
