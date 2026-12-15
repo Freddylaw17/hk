@@ -1,5 +1,7 @@
 # Hong Kong 1500 Churches and Community Data 香港 1500 間教會與社區數據
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25258060.svg)](https://doi.org/10.5281/zenodo.25258060)
+
 An interactive map of 1,555 church congregations in Hong Kong (1,501 Protestant,
 51 Catholic, 3 Orthodox), set against census, poverty, housing, school,
 social-service and transport data for the 18 districts.

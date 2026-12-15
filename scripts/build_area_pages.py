@@ -222,7 +222,7 @@ def facts(J, D, CH, order, FAM, asof, rev):
     body = f"""<nav class="crumbs"><a href="https://churchmaps.org/">Church Maps</a> › <a href="{BASE}">Hong Kong 香港</a> › Key facts 數據重點</nav>
 <h1>香港教會數據重點 · Hong Kong churches: key facts</h1>
 <p class="note">資料截至 {e(asof)}，最後修訂 {e(rev)}。本頁所有數字均由地圖的開放數據計算。Data as of {e(asof)}, last revised {e(rev)}; every figure is computed from the map's open data.
-Please cite 引用：Freddy Law, <i>Hong Kong 1500 Churches and Community Data</i>, churchmaps.org/hk.</p>
+Please cite 引用：Freddy Law, <i>Hong Kong 1500 Churches and Community Data</i>, churchmaps.org/hk, <a href="https://doi.org/10.5281/zenodo.25258060">doi:10.5281/zenodo.25258060</a>.</p>
 {items}
 <p><a class="btn" href="{BASE}">Open the map 打開地圖</a><a class="btn" href="{BASE}district/" style="background:#fff;color:#3b2a8f;border:1px solid #3b2a8f">18 districts 十八區</a></p>"""
     ld = {"@context": "https://schema.org", "@graph": [
