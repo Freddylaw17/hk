@@ -52,6 +52,7 @@
 .dotsnow .dn-l{display:inline!important;font-weight:600}
 .dotsnow u.uxgo{text-decoration:none;background:var(--accent);color:var(--accent-ink)!important;border-radius:999px;padding:6px 12px;font-weight:700}
 @media (max-width:820px){.dotsnow{top:10px!important;font-size:12.5px!important}}
+@media (max-width:380px){#dotsnow{gap:6px;padding-left:10px!important;font-size:12px!important}#dotsnow u.uxgo{padding:6px 9px}}
 /* 5 3D beside zoom */
 .mapbtns{top:auto!important;left:auto!important;right:10px!important;bottom:calc(var(--attrH,18px) + 96px)!important}
 #btn3d{min-height:40px;padding:0 12px;box-shadow:var(--shadow)}
@@ -518,7 +519,7 @@ a.btn{display:inline-block;text-decoration:none}.pop a.btn,.leaflet-popup-conten
   .brand .title{font-size:14px!important;line-height:1.25}.brand .title em{display:inline!important}
   .byline{display:none}
   .tbact{width:100%}
-  .views{display:grid!important;grid-template-columns:repeat(5,1fr);overflow:visible!important;padding:3px!important;flex:1}
+  .views{display:grid!important;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:auto;overflow:visible!important;padding:3px!important;flex:1}
   .views button{padding:3px 2px!important;font-size:12px!important;line-height:1.2;white-space:normal!important;min-height:36px}
   .views button .vz{display:none}.views button .vzs{display:block}
   #sharev .svt{display:none}#sharev{min-width:36px;min-height:36px}#hkexp .hkexp-t{display:none}#hkexp{min-width:36px;min-height:36px}
@@ -632,10 +633,10 @@ a.btn{display:inline-block;text-decoration:none}.pop a.btn,.leaflet-popup-conten
   <div class="brand">
     <div class="eyebrow">HKCRM directory · Census 2021 · C&amp;SD 2025 · EDB · SWD · OpenStreetMap · November 2026</div>
     <h1 class="title">Hong Kong 1500 Churches and Community Data <em>香港 1500 間教會與社區數據</em></h1><button type="button" class="ibtn" id="aboutbtn" aria-label="About this map 關於本地圖" title="About this map 關於本地圖">i</button>
-    <div class="byline">Made by <a href="https://linktr.ee/freddylaw" target="_blank" rel="noopener">Freddy Law</a> 製作 · <a href="https://docs.google.com/forms/d/e/1FAIpQLSdaLDKCJtkuvz92Xxd69RItHqAGXkJtExk556lm7zQhsX7q_A/viewform?usp=pp_url&amp;entry.548406283=Hong+Kong+%E9%A6%99%E6%B8%AF" target="_blank" rel="noopener">Report a correction 回報更正</a></div>
+    <div class="byline"><a href="/" class="cmhome">Church Maps</a> · Made by <a href="https://linktr.ee/freddylaw" target="_blank" rel="noopener">Freddy Law</a> 製作 · <a href="https://docs.google.com/forms/d/e/1FAIpQLSdaLDKCJtkuvz92Xxd69RItHqAGXkJtExk556lm7zQhsX7q_A/viewform?usp=pp_url&amp;entry.548406283=Hong+Kong+%E9%A6%99%E6%B8%AF" target="_blank" rel="noopener">Report a correction 回報更正</a></div>
   </div>
   <!-- header written in its final form (9 Dec 2026), so it does not change size when the scripts run -->
-  <div class="tbact"><nav class="views" aria-label="View 檢視"><button data-v="map" aria-pressed="true"><span class="ven">Map</span> <span class="vzh">地圖</span></button><button type="button" id="uxcmp" aria-pressed="false"><span class="ven">Compare</span> <span class="vzh">比較</span></button><button data-v="table" aria-pressed="false" hidden><span class="ve">Table</span> <span class="vz">比較表</span><span class="vzs">比較</span></button><button data-v="districts" aria-pressed="false" hidden><span class="ve">Districts</span> <span class="vz">地區及趨勢</span><span class="vzs">地區</span></button><button data-v="research" aria-pressed="false"><span class="ven">Findings</span> <span class="vzh">研究發現</span></button><button data-v="method" aria-pressed="false"><span class="ven">Method</span> <span class="vzh">方法</span></button></nav><button type="button" class="xbtn" id="sharev" title="Copy a link that opens this view with the same filters, layers and place" aria-label="Copy link to this view 複製此檢視連結"><span aria-hidden="true">⧉</span><span class="svt"> Copy link 複製連結</span></button></div>
+  <div class="tbact"><nav class="views" aria-label="View 檢視"><button data-v="map" aria-pressed="true"><span class="ven">Map</span> <span class="vzh">地圖</span></button><button type="button" id="uxcmp" aria-pressed="false"><span class="ven">Compare</span> <span class="vzh">比較</span></button><button data-v="table" aria-pressed="false" hidden><span class="ve">Table</span> <span class="vz">比較表</span><span class="vzs">比較</span></button><button data-v="districts" aria-pressed="false" hidden><span class="ve">Districts</span> <span class="vz">地區及趨勢</span><span class="vzs">地區</span></button><button data-v="research" aria-pressed="false"><span class="ven">Findings</span> <span class="vzh">研究發現</span></button><button data-v="method" aria-pressed="false"><span class="ven">Method</span> <span class="vzh">方法</span></button></nav><button type="button" class="xbtn" id="sharev" title="Copy a link that opens this view with the same filters, layers and place" aria-label="Copy link 複製連結"><span aria-hidden="true">⧉</span><span class="svt"> Copy link 複製連結</span></button></div>
 </header>
 <div class="uxtopsearch" id="uxtopsearch" hidden></div>
 <div class="app">
@@ -709,7 +710,7 @@ a.btn{display:inline-block;text-decoration:none}.pop a.btn,.leaflet-popup-conten
     <div class="wlegend" id="wlegend" hidden></div>
     <div class="legend" id="legend"></div>
     <button class="borback" id="borback" type="button" hidden></button>
-    <div class="mapcredit">Made by <a href="https://linktr.ee/freddylaw" target="_blank" rel="noopener">Freddy Law</a> · <a href="https://docs.google.com/forms/d/e/1FAIpQLSdaLDKCJtkuvz92Xxd69RItHqAGXkJtExk556lm7zQhsX7q_A/viewform?usp=pp_url&amp;entry.548406283=Hong+Kong+%E9%A6%99%E6%B8%AF" target="_blank" rel="noopener">Report a correction 回報更正</a></div>
+    <div class="mapcredit"><a href="/" class="cmhome">Church Maps</a> · Made by <a href="https://linktr.ee/freddylaw" target="_blank" rel="noopener">Freddy Law</a> · <a href="https://docs.google.com/forms/d/e/1FAIpQLSdaLDKCJtkuvz92Xxd69RItHqAGXkJtExk556lm7zQhsX7q_A/viewform?usp=pp_url&amp;entry.548406283=Hong+Kong+%E9%A6%99%E6%B8%AF" target="_blank" rel="noopener">Report a correction 回報更正</a></div>
     <aside class="card" id="card" hidden></aside>
   </main>
   <div class="uxbar" id="uxbar" role="toolbar" aria-label="Map controls 地圖控制" hidden><div class="uxbar-row"><span class="uxbar-l"></span></div><div class="uxbar-attr"></div></div>
@@ -1487,14 +1488,14 @@ hk.remove();fil.remove();intro.remove();
 // topbar: short view names, Copy link beside them
 {const L={map:['Map','地圖','地圖'],table:['Table','比較表','比較'],districts:['Districts','地區及趨勢','地區'],research:['Research','研究結果','研究'],method:['Method','宗派及方法','方法']};
  $$('.views button').forEach(b=>{const l=L[b.dataset.v];if(l)b.innerHTML=`<span class="ve">${l[0]}</span> <span class="vz">${l[1]}</span><span class="vzs">${l[2]}</span>`});
- let act=$('.tbact');if(!act){act=document.createElement('div');act.className='tbact';$('.views').after(act);act.appendChild($('.views'))}const sv=$('#sharev');if(sv){act.appendChild(sv);sv.innerHTML='<span aria-hidden="true">⧉</span><span class="svt"> Copy link 複製連結</span>';sv.setAttribute('aria-label','Copy link to this view 複製此檢視連結')}}
+ let act=$('.tbact');if(!act){act=document.createElement('div');act.className='tbact';$('.views').after(act);act.appendChild($('.views'))}const sv=$('#sharev');if(sv){act.appendChild(sv);sv.innerHTML='<span aria-hidden="true">⧉</span><span class="svt"> Copy link 複製連結</span>';sv.setAttribute('aria-label','Copy link 複製連結')}}
 // ---------- map controls: Layers button, Show-them-now ----------
 const mainEl=$('#main');
 const lb=document.createElement('button');lb.type='button';lb.className='mapbtn';lb.id='maplayers';lb.innerHTML='<span aria-hidden="true">◧</span> Layers 圖層 <b id="lycount"></b>';mainEl.appendChild(lb);
 lb.onclick=()=>{if($('#shell').classList.contains('sidefold'))$('#sidetog').click();setTab('ly');if(matchMedia('(max-width:820px)').matches)panes.ly.scrollIntoView({behavior:'smooth',block:'start'});else $('#tab-ly').focus()};
 const lyCount=()=>{const n=$$('#pane-ly input[type=checkbox]').filter(x=>x.checked).length;$('#lycount').textContent=n||''};
 document.addEventListener('change',e=>{if(e.target.closest('#pane-ly'))lyCount()});
-let dotsNow=false;const dn2=document.createElement('button');dn2.type='button';dn2.className='dotsnow';dn2.id='dotsnow';dn2.hidden=true;dn2.innerHTML='<span class="dn-l">Zoom in to see churches 放大看教會 · </span><u>Show them now 立即顯示</u>';dn2.setAttribute('aria-label','Church dots appear when you zoom in. Show them now 放大後顯示教會點，立即顯示');mainEl.appendChild(dn2);
+let dotsNow=false;const dn2=document.createElement('button');dn2.type='button';dn2.className='dotsnow';dn2.id='dotsnow';dn2.hidden=true;dn2.innerHTML='<span class="dn-l">Zoom in to see churches 放大看教會 · </span><u>Show them now 立即顯示</u>';dn2.removeAttribute('aria-label');mainEl.appendChild(dn2);
 dn2.onclick=()=>{dotsNow=true;drawChurches()};
 const hideDots=()=>wm!=='none'&&!dotsNow&&map.getZoom()<12&&rows.length===CH.length&&!$('#theme').value&&$('#wpts').value!=='none';
 // ---------- one legend, bottom-left ----------
@@ -2092,14 +2093,14 @@ const pills=document.createElement('div');pills.className='uxpills';pills.id='ux
 pills.innerHTML='<button type="button" class="uxpill" id="uxlg" aria-controls="mlegend"></button><button type="button" class="uxpill" id="uxch"></button>';
 mainEl.appendChild(pills);
 let lgOpen=!PH();
-function lgPaint(){ml.classList.toggle('uxshut',!lgOpen);const b=$('#uxlg');b.setAttribute('aria-expanded',lgOpen);b.textContent=PH()?(lgOpen?'Legend 圖例 ▾':'Legend 圖例 ▴'):(lgOpen?'Hide legend 隱藏圖例 ▾':'Show legend 顯示圖例 ▴');b.setAttribute('aria-label',lgOpen?'Hide legend 隱藏圖例':'Show legend 顯示圖例')}
+function lgPaint(){ml.classList.toggle('uxshut',!lgOpen);const b=$('#uxlg');b.setAttribute('aria-expanded',lgOpen);b.textContent=PH()?(lgOpen?'Legend 圖例 ▾':'Legend 圖例 ▴'):(lgOpen?'Hide legend 隱藏圖例 ▾':'Show legend 顯示圖例 ▴');b.removeAttribute('aria-label')}
 $('#uxlg').onclick=()=>{lgOpen=!lgOpen;lgPaint()};lgPaint();
 let lastPts='all';
 const dn=$('#dotsnow');
 const chHidden=()=>$('#wpts').value==='none'||(dn&&!dn.hidden);
 const EYE='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYEX='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/></svg>';
-function chPaint(){const b=$('#uxch');const h=chHidden();b.innerHTML=PH()?((h?EYEX:EYE)+' Churches 教會'):(h?EYEX+' Show churches 顯示教會':EYE+' Hide churches 隱藏教會');b.setAttribute('aria-label',h?'Show churches 顯示教會':'Hide churches 隱藏教會');b.setAttribute('aria-pressed',String(!h))}
+function chPaint(){const b=$('#uxch');const h=chHidden();b.innerHTML=PH()?((h?EYEX:EYE)+' Churches 教會'):(h?EYEX+' Show churches 顯示教會':EYE+' Hide churches 隱藏教會');b.removeAttribute('aria-label');b.setAttribute('aria-pressed',String(!h))}
 $('#uxch').onclick=()=>{const s=$('#wpts');
   if(chHidden()){if(s.value==='none'){s.value=lastPts||'all';s.dispatchEvent(new Event('change',{bubbles:true}))}
     setTimeout(()=>{if(dn&&!dn.hidden)dn.click();chPaint()},50)}
@@ -2111,7 +2112,7 @@ map.on('zoomend',()=>setTimeout(chPaint,30));chPaint();
 // ---------- 4 clearer "Show them now" ----------
 if(dn){const l=dn.querySelector('.dn-l');if(l)l.innerHTML='Zoom in to see churches<br class="uxbr"> 放大看教會';const u=dn.querySelector('u');if(u)u.className='uxgo'}
 // ---------- 5 one Layers entry; 3D beside zoom ----------
-{const ly=$('#maplayers');if(ly)ly.classList.add('uxhide');const b3=$('#btn3d');if(b3){b3.setAttribute('aria-label','3D view 立體地圖');b3.title='3D view 立體地圖'}}
+{const ly=$('#maplayers');if(ly)ly.classList.add('uxhide');const b3=$('#btn3d');if(b3){b3.removeAttribute('aria-label');b3.title='3D view 立體地圖'}}
 // ---------- 6 district outlines and names; thinner area lines ----------
 map.createPane('uxdist');map.getPane('uxdist').style.zIndex=405;map.getPane('uxdist').style.pointerEvents='none';
 map.createPane('uxdlbl');map.getPane('uxdlbl').style.zIndex=605;map.getPane('uxdlbl').style.pointerEvents='none';

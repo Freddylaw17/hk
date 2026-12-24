@@ -93,6 +93,17 @@ church card, Compare, About or saved-view link stop working. It also checks that
 push. To run it yourself: `npm install --no-save playwright`, then
 `npx playwright install chromium`.
 
+**Phone layout and accessibility.** `node tests/phone_a11y_check.js` serves the
+page at /hk/ as churchmaps.org does and opens it on 360 and 390 px phones and a
+1366 px laptop, with web fonts blocked (the worst case). It fails if the page is
+wider than the phone or scrolls sideways, if a header, tab or map button has its
+text cut off or sits off screen, if there is no visible "Church Maps" link to the
+home page, if axe-core finds any WCAG 2.2 A or AA problem, or if the Google Fonts
+stylesheet blocks the first paint. These are the same rules as the city maps in
+the main churchmaps.org repository (24 Dec 2026). GitHub Actions runs it on every
+push (`.github/workflows/check-phone-a11y.yml`). To run it yourself:
+`npm install --no-save playwright axe-core`, then `npx playwright install chromium`.
+
 **Shared map points 同一座標.** 344 churches share 130 exact points.
 `scripts/review_shared_points.py` compares their addresses and classes each group:
 
