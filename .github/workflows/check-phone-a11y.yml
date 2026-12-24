@@ -1,0 +1,25 @@
+name: Phone layout and accessibility
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  phone-a11y:
+    name: Phone layout and axe (WCAG 2.2 AA)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - name: Install Playwright and axe-core
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1 axe-core@4
+          npx playwright install --with-deps chromium
+      - name: Phone widths 360 and 390 px, home link, axe on phone and laptop
+        run: node tests/phone_a11y_check.js

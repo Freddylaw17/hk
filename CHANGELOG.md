@@ -1,5 +1,12 @@
 # Changelog
 
+## 24 December 2026 (phone layout and accessibility)
+
+- On a phone the four view tabs (Map, Compare, Findings, Method) no longer cut off their words: the tab bar had a fifth, empty column. "Show them now 立即顯示" fits on a 360 px phone.
+- A "Church Maps" link to the home page now leads the credit line, on phones and laptops.
+- Five buttons (Show them now, Legend, Churches, 3D, Copy link) now give screen readers the same name that is shown on the button (WCAG 2.5.3).
+- New check `tests/phone_a11y_check.js`, run on every push: page width at 360 and 390 px, cut-off button text, home link, axe-core WCAG 2.2 A and AA on phone and laptop.
+
 ## 11 December 2026 ("Export image 匯出圖片": a map you can take into a meeting)
 
 - The dataset is archived on Zenodo with a DOI: [10.5281/zenodo.25258060](https://doi.org/10.5281/zenodo.25258060) (version 1.0.1). The DOI is in `CITATION.cff`, the README, the map's Dataset structured data and the citation line on the facts page.
