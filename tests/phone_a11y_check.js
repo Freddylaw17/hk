@@ -3,7 +3,7 @@
    Serves this repository at /PREFIX/ as churchmaps.org does, opens the map in a headless browser and fails if:
    - on a 360 or 390 px phone the page is laid out wider than the screen or scrolls sideways;
    - a visible button in the header, tab bar or on the map has its text cut off, or sits off screen;
-   - there is no visible "Church Maps" link back to the home page (/);
+   - there is no visible "ChurchMaps" link back to the home page (/);
    - axe-core finds any WCAG 2.0/2.1/2.2 A or AA problem, on a phone (390 px) or a laptop (1366 px);
    - the Google Fonts stylesheet blocks the first paint.
    Web fonts and other sites are blocked, and the page is tested with a wide fallback font (DejaVu Sans, the worst case on a phone).
@@ -38,7 +38,7 @@ srv.listen(0,'127.0.0.1',async()=>{const base='http://127.0.0.1:'+srv.address().
         const ctl=[...document.querySelectorAll('header button,header a,.views button,.uxtabs button,.b10bar button,.uxpills button,.mapbtns button,.dotsnow,#dotsnow,.leaflet-control-zoom a')].filter(vis);
         for(const e of ctl){const q=e.getBoundingClientRect();if(q.right>W+1||q.left<-1)o.push('control off screen: '+nm(e));
           const s=getComputedStyle(e);if(parseFloat(s.fontSize)>0&&(e.scrollWidth>e.clientWidth+1))o.push('button text cut off: '+nm(e))}
-        if(![...document.querySelectorAll('a[href="/"],a[href="https://churchmaps.org/"]')].some(vis))o.push('no visible "Church Maps" link to the home page');
+        if(![...document.querySelectorAll('a[href="/"],a[href="https://churchmaps.org/"]')].some(vis))o.push('no visible "ChurchMaps" link to the home page');
         return o},!!mob);
       o.forEach(x=>bad(tag+' '+x));
       if(name!=='phone 360'){await p.addScriptTag({content:AXE});
