@@ -6,7 +6,7 @@
    - there is no visible "Church Maps" link back to the home page (/);
    - axe-core finds any WCAG 2.0/2.1/2.2 A or AA problem, on a phone (390 px) or a laptop (1366 px);
    - the Google Fonts stylesheet blocks the first paint.
-   Web fonts and other sites are blocked, so the page is tested with the fallback font (the worst case on a phone).
+   Web fonts and other sites are blocked, and the page is tested with a wide fallback font (DejaVu Sans, the worst case on a phone).
    Run from the repository root:  node tests/phone_a11y_check.js   (needs: npm i --no-save playwright axe-core) */
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=path.resolve(__dirname,'..'),PREFIX='/'+(process.env.CM_PREFIX||path.basename(ROOT)).replace(/[^a-z]/g,'')+'/';
@@ -25,6 +25,8 @@ srv.listen(0,'127.0.0.1',async()=>{const base='http://127.0.0.1:'+srv.address().
     p.on('pageerror',e=>errs.push(e.message.split('\n')[0]));
     await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
     const tag=PREFIX+' '+name+':';
+    // phones differ and web fonts are blocked here, so test with a wide fallback font (worst case), as the city maps do
+    await p.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='body,button,input,select{font-family:"DejaVu Sans",Verdana,sans-serif!important}';document.head.appendChild(s)}));
     try{
       await p.goto(base+PREFIX,{waitUntil:'load',timeout:90000});await p.waitForTimeout(1500);
       errs.forEach(e=>bad(tag+' JavaScript error: '+e));
