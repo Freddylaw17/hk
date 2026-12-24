@@ -97,7 +97,7 @@ push. To run it yourself: `npm install --no-save playwright`, then
 page at /hk/ as churchmaps.org does and opens it on 360 and 390 px phones and a
 1366 px laptop, with web fonts blocked (the worst case). It fails if the page is
 wider than the phone or scrolls sideways, if a header, tab or map button has its
-text cut off or sits off screen, if there is no visible "Church Maps" link to the
+text cut off or sits off screen, if there is no visible "ChurchMaps" link to the
 home page, if axe-core finds any WCAG 2.2 A or AA problem, or if the Google Fonts
 stylesheet blocks the first paint. These are the same rules as the city maps in
 the main churchmaps.org repository (24 Dec 2026). GitHub Actions runs it on every

@@ -2,6 +2,7 @@
 
 ## 24 December 2026 (phone layout and accessibility)
 
+- The brand is now written as one word, "ChurchMaps", in page titles, share tags, the credit line and breadcrumbs (Freddy, 24 Dec 2026).
 - On a phone the four view tabs (Map, Compare, Findings, Method) no longer cut off their words: the tab bar had a fifth, empty column. "Show them now 立即顯示" fits on a 360 px phone.
 - A "Church Maps" link to the home page now leads the credit line, on phones and laptops.
 - Five buttons (Show them now, Legend, Churches, 3D, Copy link) now give screen readers the same name that is shown on the button (WCAG 2.5.3).

@@ -60,7 +60,7 @@ def page(title, desc, url, body, ld):
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{url}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Church Maps 教會地圖">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ChurchMaps 教會地圖">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{url}"><meta property="og:image" content="https://churchmaps.org/hk.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -102,13 +102,13 @@ def build():
         fact_en = (f"{en} has {cnt} churches and about {num(v['pop25'])} residents (2025 estimate): "
                    f"{v['per10k']:.2f} churches per 10,000 people, {rk_en} of Hong Kong's 18 districts. "
                    f"About {v['out15']:.1f}% of residents live more than 15 minutes' walk from any church.")
-        title = f"Churches in {en}, Hong Kong · {zh}教會 | Church Maps"
+        title = f"Churches in {en}, Hong Kong · {zh}教會 | ChurchMaps"
         desc = short(fact_zh, 60) + " " + short(fact_en, 150)
         trs = "".join(
             f"<tr><td>{e(c.get('n') or '')}<br>{e(c.get('e') or '')}</td><td>{e(c.get('den') or ' '.join(FAM.get(c.get('f'), ('', ''))) or TRAD.get(c.get('t'), ''))}</td>"
             f"<td>{e(c.get('a') or '')}</td><td>{e(mtr(c.get('mt')))}</td></tr>"
             for c in lst)
-        body = f"""<nav class="crumbs"><a href="https://churchmaps.org/">Church Maps</a> › <a href="{BASE}">Hong Kong 香港</a> › <a href="{BASE}district/">Districts 十八區</a> › {e(zh)}</nav>
+        body = f"""<nav class="crumbs"><a href="https://churchmaps.org/">ChurchMaps</a> › <a href="{BASE}">Hong Kong 香港</a> › <a href="{BASE}district/">Districts 十八區</a> › {e(zh)}</nav>
 <h1>{e(zh)}教會 · Churches in {e(en)}</h1>
 <p class="lead">{e(fact_zh)}</p><p>{e(fact_en)}</p>
 <div class="kpi"><div><b>{cnt}</b><span>churches 教會（基督教 {nP} · 天主教 {nC}{f' · 其他 {cnt-nP-nC}' if cnt-nP-nC else ''}）</span></div>
@@ -128,11 +128,11 @@ def build():
 <p class="note">Figures as of {e(asof)}. Sources and method: <a href="https://github.com/Freddylaw17/hk">github.com/Freddylaw17/hk</a>.</p>"""
         ld = {"@context": "https://schema.org", "@graph": [
             {"@type": "WebPage", "url": url, "name": title, "description": desc, "inLanguage": ["en", "zh-Hant-HK"], "dateModified": rev,
-             "isPartOf": {"@type": "WebSite", "name": "Church Maps 教會地圖", "url": "https://churchmaps.org/"},
+             "isPartOf": {"@type": "WebSite", "name": "ChurchMaps 教會地圖", "url": "https://churchmaps.org/"},
              "about": {"@type": "AdministrativeArea", "name": f"{en} District, Hong Kong", "alternateName": zh},
              "author": {"@type": "Person", "name": "Freddy Law", "url": "https://linktr.ee/freddylaw"}},
             {"@type": "BreadcrumbList", "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": "Church Maps", "item": "https://churchmaps.org/"},
+                {"@type": "ListItem", "position": 1, "name": "ChurchMaps", "item": "https://churchmaps.org/"},
                 {"@type": "ListItem", "position": 2, "name": "Hong Kong", "item": BASE},
                 {"@type": "ListItem", "position": 3, "name": "Districts", "item": f"{BASE}district/"},
                 {"@type": "ListItem", "position": 4, "name": en, "item": url}]}]}
@@ -147,8 +147,8 @@ def build():
     fe = (f"Of Hong Kong's 18 districts, {lo[2]} has the fewest churches per 10,000 people ({lo[4]['per10k']:.2f}) "
           f"and {hi[2]} the most ({hi[4]['per10k']:.2f}).")
     url = f"{BASE}district/"
-    title = "Churches in Hong Kong's 18 districts · 香港十八區教會數目 | Church Maps"
-    body = f"""<nav class="crumbs"><a href="https://churchmaps.org/">Church Maps</a> › <a href="{BASE}">Hong Kong 香港</a> › Districts 十八區</nav>
+    title = "Churches in Hong Kong's 18 districts · 香港十八區教會數目 | ChurchMaps"
+    body = f"""<nav class="crumbs"><a href="https://churchmaps.org/">ChurchMaps</a> › <a href="{BASE}">Hong Kong 香港</a> › Districts 十八區</nav>
 <h1>香港十八區教會 · Churches in Hong Kong's 18 districts</h1>
 <p class="lead">{e(fz)}</p><p>{e(fe)}</p>
 <p class="note">Ranked by churches per 10,000 people, fewest first: churches in the district ÷ 2025 population × 10,000, as on the map. 按每萬人教會數排列，由少至多：區內教會數 ÷ 2025 年人口 × 10,000，與地圖相同。</p>
@@ -156,7 +156,7 @@ def build():
 <p><a class="btn" href="{BASE}">Open the map 打開地圖</a><a class="btn" href="{BASE}facts/" style="background:#fff;color:#3b2a8f;border:1px solid #3b2a8f">Key facts 數據重點</a></p>
 <p class="note">Figures as of {e(asof)}. Sources and method: <a href="https://github.com/Freddylaw17/hk">github.com/Freddylaw17/hk</a>.</p>"""
     ld = {"@context": "https://schema.org", "@type": "WebPage", "url": url, "name": title, "description": f"{fz} {fe}",
-          "inLanguage": ["en", "zh-Hant-HK"], "dateModified": rev, "isPartOf": {"@type": "WebSite", "name": "Church Maps 教會地圖", "url": "https://churchmaps.org/"}}
+          "inLanguage": ["en", "zh-Hant-HK"], "dateModified": rev, "isPartOf": {"@type": "WebSite", "name": "ChurchMaps 教會地圖", "url": "https://churchmaps.org/"}}
     out["district/index.html"] = page(title, f"{fz} {fe}", url, body, ld)
     out["facts/index.html"] = facts(J, D, CH, order, FAM, asof, rev)
     return out
@@ -215,11 +215,11 @@ def facts(J, D, CH, order, FAM, asof, rev):
          "Address Lookup Service. Open data under the ODbL."),
     ]
     url = f"{BASE}facts/"
-    title = f"香港教會數據重點 · Hong Kong churches: key facts ({asof}) | Church Maps"
+    title = f"香港教會數據重點 · Hong Kong churches: key facts ({asof}) | ChurchMaps"
     desc = (f"香港 {num(n)} 間教會；{lo[0]}每萬人教會最少（{D[lo[0]]['per10k']:.2f}）。"
             f"{num(n)} churches in Hong Kong; {en_(lo[0])} has the fewest per person ({D[lo[0]]['per10k']:.2f} per 10,000).")
     items = "".join(f"<h2>{e(q)}</h2><p>{e(a_)}</p>" for q, a_ in qa)
-    body = f"""<nav class="crumbs"><a href="https://churchmaps.org/">Church Maps</a> › <a href="{BASE}">Hong Kong 香港</a> › Key facts 數據重點</nav>
+    body = f"""<nav class="crumbs"><a href="https://churchmaps.org/">ChurchMaps</a> › <a href="{BASE}">Hong Kong 香港</a> › Key facts 數據重點</nav>
 <h1>香港教會數據重點 · Hong Kong churches: key facts</h1>
 <p class="note">資料截至 {e(asof)}，最後修訂 {e(rev)}。本頁所有數字均由地圖的開放數據計算。Data as of {e(asof)}, last revised {e(rev)}; every figure is computed from the map's open data.
 Please cite 引用：Freddy Law, <i>Hong Kong 1500 Churches and Community Data</i>, churchmaps.org/hk, <a href="https://doi.org/10.5281/zenodo.25258060">doi:10.5281/zenodo.25258060</a>.</p>
@@ -227,7 +227,7 @@ Please cite 引用：Freddy Law, <i>Hong Kong 1500 Churches and Community Data</
 <p><a class="btn" href="{BASE}">Open the map 打開地圖</a><a class="btn" href="{BASE}district/" style="background:#fff;color:#3b2a8f;border:1px solid #3b2a8f">18 districts 十八區</a></p>"""
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebPage", "url": url, "name": title, "description": desc, "inLanguage": ["en", "zh-Hant-HK"],
-         "dateModified": rev, "isPartOf": {"@type": "WebSite", "name": "Church Maps 教會地圖", "url": "https://churchmaps.org/"},
+         "dateModified": rev, "isPartOf": {"@type": "WebSite", "name": "ChurchMaps 教會地圖", "url": "https://churchmaps.org/"},
          "author": {"@type": "Person", "name": "Freddy Law", "url": "https://linktr.ee/freddylaw"}},
         {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q,
                                              "acceptedAnswer": {"@type": "Answer", "text": a_}} for q, a_ in qa]}]}
