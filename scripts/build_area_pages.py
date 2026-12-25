@@ -62,7 +62,7 @@ def page(title, desc, url, body, ld):
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="ChurchMaps 教會地圖">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
-<meta property="og:url" content="{url}"><meta property="og:image" content="https://churchmaps.org/hk.jpg">
+<meta property="og:url" content="{url}"><meta property="og:image" content="https://churchmaps.org/previews/hk.png">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <style>{CSS}</style></head><body><main>
