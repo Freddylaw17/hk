@@ -262,6 +262,10 @@ def main():
     pages = build()
     _m = json.load(open(os.path.join(ROOT, "data.json"), encoding="utf-8"))["meta"]
     pages["index.html"] = home_page(ROOT, _m.get("revised") or _m.get("built"))
+    # every page carries the ChurchMaps brand look (scripts/brand_look.py), so --check compares the branded page
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import brand_look
+    pages = {rel: brand_look.apply(txt) for rel, txt in pages.items()}
     check = "--check" in sys.argv
     bad = []
     for rel, txt in pages.items():
