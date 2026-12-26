@@ -27,6 +27,8 @@ jobs:
         run: python3 scripts/apply_als.py --check
       - name: District pages match data.json
         run: python3 scripts/build_area_pages.py --check
+      - name: Every page carries the ChurchMaps brand look
+        run: python3 scripts/brand_look.py --check
 
   page:
     name: Page check (real browser)
